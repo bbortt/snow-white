@@ -371,6 +371,15 @@
                       <OTEL_EXPORTER_OTLP_ENDPOINT>
                         http://otel-collector:4318
                       </OTEL_EXPORTER_OTLP_ENDPOINT>
+                      <!-- The agent defaults to grpc and only warns when the port does not speak
+                           it, so the endpoint above would silently deliver nothing. -->
+                      <OTEL_EXPORTER_OTLP_PROTOCOL>
+                        http/protobuf
+                      </OTEL_EXPORTER_OTLP_PROTOCOL>
+                      <!-- traces/own is the only pipeline on that receiver; without these the
+                           agent retries metric and log exports against it for the whole run. -->
+                      <OTEL_LOGS_EXPORTER>none</OTEL_LOGS_EXPORTER>
+                      <OTEL_METRICS_EXPORTER>none</OTEL_METRICS_EXPORTER>
                       <SNOW_WHITE_OPENAPI_COVERAGE_STREAM_API-INDEX_BASE-URL>
                         http://wiremock:8080
                       </SNOW_WHITE_OPENAPI_COVERAGE_STREAM_API-INDEX_BASE-URL>
@@ -422,6 +431,13 @@
                       <OTEL_EXPORTER_OTLP_ENDPOINT>
                         http://otel-collector:4318
                       </OTEL_EXPORTER_OTLP_ENDPOINT>
+                      <!-- See the influxdb instance above for why the protocol and the two
+                           disabled exporters are set explicitly. -->
+                      <OTEL_EXPORTER_OTLP_PROTOCOL>
+                        http/protobuf
+                      </OTEL_EXPORTER_OTLP_PROTOCOL>
+                      <OTEL_LOGS_EXPORTER>none</OTEL_LOGS_EXPORTER>
+                      <OTEL_METRICS_EXPORTER>none</OTEL_METRICS_EXPORTER>
                       <!--
                         Routed through Grafana's own datasource proxy rather than Tempo's raw port (3200):
                         the bundled Tempo has no auth of its own,

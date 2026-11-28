@@ -7,6 +7,15 @@ receivers:
       encoding: otlp_json
       topics:
         - snow-white_outbound
+  # Snow-White's own spans, which both instances export to this collector via
+  # OTEL_EXPORTER_OTLP_ENDPOINT. Nothing listened on these ports before, so the agent's
+  # export failed and the phase spans SW-055 fixes were unobservable.
+  otlp:
+    protocols:
+      grpc:
+        endpoint: '0.0.0.0:4317'
+      http:
+        endpoint: '0.0.0.0:4318'
 processors:
   memory_limiter:
     check_interval: 5s
@@ -35,6 +44,16 @@ exporters:
     endpoint: 'passthrough:///grafana:4317'
     tls:
       insecure: true
+  # Own spans go back onto Kafka rather than into InfluxDB or Tempo: those two are what the
+  # instances query to compute coverage, and putting Snow-White's own spans there would feed
+  # the fixture data the assertions read. A topic the apptest consumes keeps the two apart.
+  kafka/own-spans:
+    brokers:
+      - kafka:9094
+    protocol_version: 4.0.0
+    traces:
+      encoding: otlp_json
+      topic: snow-white_own-spans
 service:
   extensions: [health_check]
   pipelines:
@@ -45,6 +64,12 @@ service:
       receivers: [kafka/snow-white]
       processors: [memory_limiter, groupbytrace, batch]
       exporters: [debug/basic, influxdb, otlp_grpc/grafana]
+    # No groupbytrace and no batch: an assertion waits on these spans, so a five second
+    # grouping window plus a batch timeout would be dead time in every run.
+    traces/own:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [kafka/own-spans]
   telemetry:
     logs:
       level: INFO
