@@ -48,6 +48,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -104,6 +105,25 @@ abstract class AbstractOpenApiCoverageStreamAppTest {
 
   private static final Duration RESPONSE_LOOKBACK_WINDOW = Duration.ofSeconds(
     30L
+  );
+
+  /**
+   * The agent's span processor batches before exporting, so a phase span only reaches
+   * {@code snow-white_own-spans} some seconds after the calculation it belongs to answered.
+   */
+  private static final Duration OWN_SPAN_EXPORT_MARGIN = Duration.ofSeconds(
+    60L
+  );
+
+  /**
+   * The three coverage phases that are the span boundary. These names are the agent's default
+   * {@code Class.method} for a {@code @WithSpan} carrying no value, so the implementation class
+   * appears - not the interface the processor calls through.
+   */
+  private static final Set<String> COVERAGE_PHASE_SPAN_NAMES = Set.of(
+    "OpenApiCoverageCalculationServiceImpl.fetchOpenApiSpecification",
+    "OpenApiCoverageCalculationServiceImpl.enrichWithOpenTelemetryData",
+    "OpenApiCoverageCalculationServiceImpl.calculateCoverage"
   );
 
   // JacksonJsonSerializer<T>.class erases to a raw Class<JacksonJsonSerializer>, which the
@@ -250,6 +270,62 @@ abstract class AbstractOpenApiCoverageStreamAppTest {
       .findFirst()
       .orElseThrow();
     assertThat(pathCoverage.coverage()).isEqualByComparingTo("1.00");
+  }
+
+  /**
+   * The three phases are the span boundary, so the derived {@code snow.white.span.duration}
+   * histogram separates specification fetch, telemetry query and coverage computation.
+   * <p>
+   * Only an apptest can show this: the annotation is the agent's, and the agent runs in the
+   * image. A unit test can assert which methods are annotated, not that a span resulted.
+   */
+  @Test
+  @CitrusTest
+  void shouldEmitOneSpanPerCoveragePhase_whenCalculationSucceeds(
+    @CitrusResource TestActionRunner runner
+  ) {
+    var serviceName = "phase-span-service";
+    var apiName = "pets-api";
+    var apiVersion = "1.0.0";
+
+    // One topic carries the own spans of both instances and every scenario, and the phase names
+    // are fixed by the code - so without this floor an earlier scenario's spans satisfy the
+    // assertion and it passes whether or not this calculation produced any.
+    var startedAt = Instant.now();
+
+    stubApiIndexed(serviceName, apiName, apiVersion, VALID_SPEC_PATH);
+
+    publishTelemetry(
+      runner,
+      span(serviceName, "GET /pets")
+        .attribute(HTTP_REQUEST_METHOD.getKey(), "GET")
+        .attribute(URL_PATH.getKey(), "/pets")
+        .attribute(HTTP_RESPONSE_STATUS_CODE.getKey(), 200L)
+        .attribute("api.name", apiName)
+        .attribute("api.version", apiVersion)
+    );
+
+    var response = sendCalculationRequestAndAwaitResponse(
+      runner,
+      serviceName,
+      apiName,
+      apiVersion,
+      null
+    );
+
+    // A failed calculation would skip the phases that never ran, so the assertion below would
+    // be measuring the wrong thing rather than failing for the right reason.
+    assertThat(response.errorMessage()).isNull();
+
+    assertThat(
+      OwnSpanNames.awaitAll(
+        KAFKA_BOOTSTRAP_SERVERS,
+        getProperty("own-span.topic", "snow-white_own-spans"),
+        COVERAGE_PHASE_SPAN_NAMES,
+        startedAt,
+        OWN_SPAN_EXPORT_MARGIN
+      )
+    ).containsExactlyInAnyOrderElementsOf(COVERAGE_PHASE_SPAN_NAMES);
   }
 
   /**
