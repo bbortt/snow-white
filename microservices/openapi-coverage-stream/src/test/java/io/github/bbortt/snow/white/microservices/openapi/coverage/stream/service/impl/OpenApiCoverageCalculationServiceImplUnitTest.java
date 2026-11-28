@@ -39,7 +39,9 @@ import io.github.bbortt.snow.white.microservices.openapi.coverage.stream.service
 import io.github.bbortt.snow.white.microservices.openapi.coverage.stream.service.exception.TelemetryBackendUnavailableException;
 import io.github.bbortt.snow.white.microservices.openapi.coverage.stream.service.exception.UnmatchedWaiverException;
 import io.github.bbortt.snow.white.microservices.openapi.coverage.stream.service.exception.UnparseableOpenApiException;
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import io.swagger.v3.oas.models.OpenAPI;
+import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -50,6 +52,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -376,6 +379,56 @@ class OpenApiCoverageCalculationServiceImplUnitTest {
       assertThat(result.getApiType()).isEqualTo(OPENAPI);
       assertThat(result.apiInformation()).isEqualTo(apiInformation);
       assertThat(result.openApiTestResults()).isEqualTo(testResults);
+    }
+  }
+
+  /**
+   * The spans these annotations produce are the agent's, and this module carries only
+   * {@code opentelemetry-instrumentation-annotations} and the javaagent - no
+   * {@code opentelemetry-spring-boot-starter}, so there is no {@code WithSpanAspect} and nothing
+   * opens a span in a unit test. What is assertable without an agent attached is which methods
+   * are annotated, which is what fixes the derived histogram's series.
+   */
+  @Nested
+  class SpanBoundaryTest {
+
+    @ParameterizedTest
+    @ValueSource(
+      strings = {
+        "fetchOpenApiSpecification",
+        "enrichWithOpenTelemetryData",
+        "calculateCoverage",
+      }
+    )
+    void phaseIsASpanBoundary(String methodName) {
+      assertThat(declaredMethod(methodName)).matches(
+        method -> method.isAnnotationPresent(WithSpan.class),
+        "is annotated with @WithSpan"
+      );
+    }
+
+    @Test
+    void buildResponseEventIsNotASpanBoundary() {
+      assertThat(declaredMethod("buildResponseEvent")).matches(
+        method -> !method.isAnnotationPresent(WithSpan.class),
+        "is not annotated with @WithSpan"
+      );
+    }
+
+    private Method declaredMethod(String methodName) {
+      return Stream.of(
+        OpenApiCoverageCalculationServiceImpl.class.getDeclaredMethods()
+      )
+        .filter(method -> method.getName().equals(methodName))
+        .findFirst()
+        .orElseThrow(() ->
+          new AssertionError(
+            "no method named " +
+              methodName +
+              " on " +
+              OpenApiCoverageCalculationServiceImpl.class.getSimpleName()
+          )
+        );
     }
   }
 }

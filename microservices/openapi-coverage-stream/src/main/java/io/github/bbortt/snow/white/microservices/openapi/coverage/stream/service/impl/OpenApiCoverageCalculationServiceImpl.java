@@ -75,6 +75,7 @@ public class OpenApiCoverageCalculationServiceImpl
   }
 
   @Override
+  @WithSpan
   @RealizesArch(
     ArchTraceables.ARCH_007_REQUIRED_ATTRIBUTE_KEYS_COMPUTED_ONCE_BY_CALLER
   )
