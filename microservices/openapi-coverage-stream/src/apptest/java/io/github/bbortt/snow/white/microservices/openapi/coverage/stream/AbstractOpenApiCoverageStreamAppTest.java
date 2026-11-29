@@ -281,7 +281,7 @@ abstract class AbstractOpenApiCoverageStreamAppTest {
    */
   @Test
   @CitrusTest
-  void shouldEmitOneSpanPerCoveragePhase_whenCalculationSucceeds(
+  void shouldEmitASpanForEveryCoveragePhase_whenCalculationSucceeds(
     @CitrusResource TestActionRunner runner
   ) {
     var serviceName = "phase-span-service";
@@ -319,7 +319,7 @@ abstract class AbstractOpenApiCoverageStreamAppTest {
 
     assertThat(
       OwnSpanNames.awaitAll(
-        KAFKA_BOOTSTRAP_SERVERS,
+        getProperty("spring.kafka.bootstrap.servers", KAFKA_BOOTSTRAP_SERVERS),
         getProperty("own-span.topic", "snow-white_own-spans"),
         COVERAGE_PHASE_SPAN_NAMES,
         startedAt,

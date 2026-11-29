@@ -22,6 +22,9 @@ public record OpenApiTestContext(
   String lookbackWindow,
   Set<AttributeFilter> attributeFilters,
   WaiverContext waiverContext,
+  // Filled in by the fetch phase, so the specification walk behind it bills there rather than to
+  // the telemetry query whose span it would otherwise sit inside.
+  @With @Nullable Set<String> requiredAttributeKeys,
   @With @Nullable Set<OpenTelemetryData> openTelemetryData,
   @With @Nullable Set<OpenApiTestResult> openApiTestResults
 ) {
@@ -37,6 +40,7 @@ public record OpenApiTestContext(
       lookbackWindow,
       attributeFilters,
       WaiverContext.none(),
+      null,
       null,
       null
     );
@@ -55,6 +59,7 @@ public record OpenApiTestContext(
       lookbackWindow,
       attributeFilters,
       waiverContext,
+      null,
       null,
       null
     );
