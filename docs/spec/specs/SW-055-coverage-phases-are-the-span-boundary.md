@@ -8,7 +8,7 @@ not
 
 **Lens**: SW
 
-**Status**: planned
+**Status**: active
 
 **Description**
 `OpenApiCoverageCalculationService`'s stages each produce one span, so the derived
@@ -89,8 +89,14 @@ It is hoisted into the fetch phase, where
 caller's responsibility, so the query phase measures the query.
 
 **Verification Description**
-A unit test asserts each of the three service methods produces exactly one span, using the
-OpenTelemetry testing SDK, and that `buildResponseEvent` produces none.
+A unit test asserts each of the three service methods carries `@WithSpan` and that
+`buildResponseEvent` does not.
+It asserts the annotation rather than a resulting span: the span is the agent's, this module
+carries no `opentelemetry-spring-boot-starter` and therefore no `WithSpanAspect`, so nothing opens
+a span in a unit test.
+An apptest asserts the three phase span names the agent actually exported, read off the
+`snow-white_own-spans` topic the apptest collector's `traces/own` pipeline writes
+([ARCH-027](ARCH-027-connector-reads-only-snow-whites-own-spans.md)).
 A review confirms no calculator carries `@WithSpan`, that the annotated methods below the three
 stages are the six this spec names and no others, and that `requiredAttributeKeys` is evaluated
 before the enrichment call rather than within it.
@@ -122,3 +128,8 @@ telemetry-query phase.
 - [SW-008](SW-008-kafka-as-async-calculation-driver.md) — the topology these phases run inside
 - [CON-015](CON-015-harness-span-never-moves-a-coverage-verdict.md) — the separation between
   Snow-White's own spans and the harness spans it analyses
+
+## Changes
+
+- **2026-11-28** — Set active: the middle annotation landed, and `requiredAttributeKeys` moved
+  into the fetch phase so the telemetry-query span measures the query.

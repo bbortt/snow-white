@@ -33,6 +33,7 @@ class OpenApiTestContextUnitTest {
     )
       .isNotNull()
       .hasNoNullFieldsOrPropertiesExcept(
+        "requiredAttributeKeys",
         "openTelemetryData",
         "openApiTestResults"
       );

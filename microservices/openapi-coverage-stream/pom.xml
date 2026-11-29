@@ -371,8 +371,9 @@
                       <OTEL_EXPORTER_OTLP_ENDPOINT>
                         http://otel-collector:4318
                       </OTEL_EXPORTER_OTLP_ENDPOINT>
-                      <!-- The agent defaults to grpc and only warns when the port does not speak
-                           it, so the endpoint above would silently deliver nothing. -->
+                      <!-- Pinned rather than left to the agent's default, which has changed
+                           across majors: a protocol the endpoint above does not speak only
+                           warns, and delivers nothing. -->
                       <OTEL_EXPORTER_OTLP_PROTOCOL>
                         http/protobuf
                       </OTEL_EXPORTER_OTLP_PROTOCOL>

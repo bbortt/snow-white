@@ -19,7 +19,9 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+import clew.traceables.clew.ArchTraceables;
 import clew.traceables.clew.SwTraceables;
+import clew.traceables.clew.annotation.VerifiesArch;
 import clew.traceables.clew.annotation.VerifiesSw;
 import io.github.bbortt.snow.white.commons.event.QualityGateCalculationRequestEvent;
 import io.github.bbortt.snow.white.commons.event.dto.ApiInformation;
@@ -129,6 +131,39 @@ class OpenApiCoverageCalculationServiceImplUnitTest {
       assertThat(result.attributeFilters()).hasSize(1);
     }
 
+    /**
+     * The specification walk happens here rather than inside the enrichment call, so the
+     * telemetry-query span measures the query and not a walk of the caller's spec.
+     */
+    @Test
+    @VerifiesArch(
+      ArchTraceables.ARCH_007_REQUIRED_ATTRIBUTE_KEYS_COMPUTED_ONCE_BY_CALLER
+    )
+    void shouldComputeTheRequiredAttributeKeys()
+      throws OpenApiNotIndexedException, UnparseableOpenApiException
+    {
+      var apiInformation = defaultApiInformation();
+      var requestEvent = QualityGateCalculationRequestEvent.builder()
+        .apiInformation(apiInformation)
+        .lookbackWindow("1h")
+        .build();
+      var openAPI = mock(OpenAPI.class);
+      var requiredAttributeKeys = Set.of("http.request.method", "url.path");
+
+      doReturn(openAPI)
+        .when(openApiServiceMock)
+        .findAndParseOpenApi(apiInformation);
+      doReturn(requiredAttributeKeys)
+        .when(requiredAttributeKeyServiceMock)
+        .requiredAttributeKeys(openAPI);
+
+      var result = fixture.fetchOpenApiSpecification("key", requestEvent);
+
+      assertThat(result.requiredAttributeKeys()).isEqualTo(
+        requiredAttributeKeys
+      );
+    }
+
     @Test
     @VerifiesSw(
       SwTraceables.SW_043_EXPIRY_JUDGED_AGAINST_THE_TRIGGERING_INSTANT
@@ -210,18 +245,14 @@ class OpenApiCoverageCalculationServiceImplUnitTest {
     void shouldEnrichWithTelemetryData() throws TelemetryBackendUnavailableException {
       var apiInformation = defaultApiInformation();
       var openAPI = mock(OpenAPI.class);
+      var requiredAttributeKeys = Set.of("http.request.method", "url.path");
       var context = new OpenApiTestContext(
         apiInformation,
         openAPI,
         "1h",
         Set.of()
-      );
+      ).withRequiredAttributeKeys(requiredAttributeKeys);
       var telemetryData = Set.of(mock(OpenTelemetryData.class));
-
-      var requiredAttributeKeys = Set.of("http.request.method", "url.path");
-      doReturn(requiredAttributeKeys)
-        .when(requiredAttributeKeyServiceMock)
-        .requiredAttributeKeys(openAPI);
 
       doReturn(telemetryData)
         .when(openTelemetryServiceMock)
@@ -310,7 +341,7 @@ class OpenApiCoverageCalculationServiceImplUnitTest {
         mock(OpenAPI.class),
         "1h",
         Set.of()
-      );
+      ).withRequiredAttributeKeys(Set.of("http.request.method"));
 
       var cause = new TelemetryBackendUnavailableException(
         "Grafana Tempo",
@@ -329,6 +360,25 @@ class OpenApiCoverageCalculationServiceImplUnitTest {
       assertThatThrownBy(() ->
         fixture.enrichWithOpenTelemetryData(context, 12345L)
       ).isSameAs(cause);
+    }
+
+    /**
+     * A context that never went through the fetch phase carries no keys. Querying the backend
+     * with none would come back with telemetry stripped of every attribute the calculators read,
+     * which reads as zero coverage rather than as a bug.
+     */
+    @Test
+    void shouldFailFast_whenNoRequiredAttributeKeysWereComputed() {
+      var context = new OpenApiTestContext(
+        defaultApiInformation(),
+        mock(OpenAPI.class),
+        "1h",
+        Set.of()
+      );
+
+      assertThatThrownBy(() ->
+        fixture.enrichWithOpenTelemetryData(context, 12345L)
+      ).isInstanceOf(NullPointerException.class);
     }
   }
 
@@ -370,6 +420,7 @@ class OpenApiCoverageCalculationServiceImplUnitTest {
         "1h",
         Set.of(),
         WaiverContext.none(),
+        null,
         null,
         testResults
       );

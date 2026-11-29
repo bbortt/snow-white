@@ -53,11 +53,13 @@ public class OpenApiCoverageCalculationServiceImpl
     String key,
     QualityGateCalculationRequestEvent calculationRequestEvent
   ) throws OpenApiNotIndexedException, UnparseableOpenApiException {
+    var openAPI = openApiService.findAndParseOpenApi(
+      calculationRequestEvent.getApiInformation()
+    );
+
     return new OpenApiTestContext(
       calculationRequestEvent.getApiInformation(),
-      openApiService.findAndParseOpenApi(
-        calculationRequestEvent.getApiInformation()
-      ),
+      openAPI,
       calculationRequestEvent.getLookbackWindow(),
       Optional.ofNullable(
         calculationRequestEvent.getAttributeFilters()
@@ -71,6 +73,8 @@ public class OpenApiCoverageCalculationServiceImpl
         ),
         calculationRequestEvent.getInitiatedAt()
       )
+    ).withRequiredAttributeKeys(
+      requiredAttributeKeyService.requiredAttributeKeys(openAPI)
     );
   }
 
@@ -89,8 +93,11 @@ public class OpenApiCoverageCalculationServiceImpl
         timestamp,
         openApiTestContext.lookbackWindow(),
         openApiTestContext.attributeFilters(),
-        requiredAttributeKeyService.requiredAttributeKeys(
-          openApiTestContext.openAPI()
+        // The fetch phase computes these. Null means a caller skipped it, and querying without
+        // them would silently return telemetry the calculators cannot read.
+        requireNonNull(
+          openApiTestContext.requiredAttributeKeys(),
+          "requiredAttributeKeys are computed by fetchOpenApiSpecification"
         )
       )
     );
