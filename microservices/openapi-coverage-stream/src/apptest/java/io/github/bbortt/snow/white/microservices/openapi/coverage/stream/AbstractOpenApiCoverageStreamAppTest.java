@@ -288,11 +288,6 @@ abstract class AbstractOpenApiCoverageStreamAppTest {
     var apiName = "pets-api";
     var apiVersion = "1.0.0";
 
-    // One topic carries the own spans of both instances and every scenario, and the phase names
-    // are fixed by the code - so without this floor an earlier scenario's spans satisfy the
-    // assertion and it passes whether or not this calculation produced any.
-    var startedAt = Instant.now();
-
     stubApiIndexed(serviceName, apiName, apiVersion, VALID_SPEC_PATH);
 
     publishTelemetry(
@@ -304,6 +299,13 @@ abstract class AbstractOpenApiCoverageStreamAppTest {
         .attribute("api.name", apiName)
         .attribute("api.version", apiVersion)
     );
+
+    // One topic carries the own spans of both instances and every scenario, and the phase names
+    // are fixed by the code - so without this floor an earlier scenario's spans satisfy the
+    // assertion and it passes whether or not this calculation produced any. It has to be taken
+    // here, not before the telemetry publish above: that publish waits out the ingestion margin,
+    // and a sibling instance calculating inside that wait would clear the floor.
+    var startedAt = Instant.now();
 
     var response = sendCalculationRequestAndAwaitResponse(
       runner,
