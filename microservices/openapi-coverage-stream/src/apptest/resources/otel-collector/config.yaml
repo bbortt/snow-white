@@ -8,12 +8,12 @@ receivers:
       topics:
         - snow-white_outbound
   # Snow-White's own spans, which both instances export to this collector via
-  # OTEL_EXPORTER_OTLP_ENDPOINT. Nothing listened on these ports before, so the agent's
+  # OTEL_EXPORTER_OTLP_ENDPOINT. Nothing listened on this port before, so the agent's
   # export failed and the phase spans SW-055 fixes were unobservable.
+  # http only: both images pin OTEL_EXPORTER_OTLP_PROTOCOL to http/protobuf, so a gRPC
+  # listener would publish a host port with no client behind it.
   otlp:
     protocols:
-      grpc:
-        endpoint: '0.0.0.0:4317'
       http:
         endpoint: '0.0.0.0:4318'
 processors:

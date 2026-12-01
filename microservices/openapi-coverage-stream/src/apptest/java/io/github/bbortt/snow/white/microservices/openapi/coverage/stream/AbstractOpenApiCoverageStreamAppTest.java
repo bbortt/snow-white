@@ -278,6 +278,14 @@ abstract class AbstractOpenApiCoverageStreamAppTest {
    * <p>
    * Only an apptest can show this: the annotation is the agent's, and the agent runs in the
    * image. A unit test can assert which methods are annotated, not that a span resulted.
+   * <p>
+   * shortcut: the spans are matched by name and start time, not attributed to this request, so
+   * the sibling instance's spans for the same request also satisfy the assertion. That bounds
+   * what this proves to "the image emits the three phase spans" - enough for the annotation
+   * regression it guards, because both instances run the same image. Upgrade when a phase span
+   * can differ per instance: copy a per-test marker into the span attributes the way
+   * {@code TestIdentityBaggageAppTest} does, which also replaces the Kafka hop with WireMock's
+   * request journal.
    */
   @Test
   @CitrusTest
