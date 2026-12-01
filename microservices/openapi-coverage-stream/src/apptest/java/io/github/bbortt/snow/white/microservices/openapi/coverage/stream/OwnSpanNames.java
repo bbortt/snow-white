@@ -99,7 +99,14 @@ final class OwnSpanNames {
     Set<String> expected,
     long floorUnixNano
   ) {
-    var root = JSON_MAPPER.readTree(otlpJson);
+    JsonNode root;
+    try {
+      root = JSON_MAPPER.readTree(otlpJson);
+    } catch (RuntimeException e) {
+      // A tombstone or a non-OTLP record must not discard the names already found: the caller
+      // reports those, and losing them turns a precise assertion failure into a bare timeout.
+      return;
+    }
 
     root.path("resourceSpans").forEach(resourceSpans ->
       resourceSpans.path("scopeSpans").forEach(scopeSpans ->
