@@ -123,6 +123,7 @@
     <spring-retry.version>2.0.13</spring-retry.version>
     <!-- Both examples serve their own API docs; one pin keeps them from drifting apart. -->
     <springdoc-openapi.version>3.2.1</springdoc-openapi.version>
+    <versions-maven-plugin.version>2.25.3</versions-maven-plugin.version>
 
     <!-- Node.js & NPM -->
     <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
@@ -345,6 +346,15 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>versions-maven-plugin</artifactId>
+        <version>${versions-maven-plugin.version}</version>
+        <configuration>
+          <minimumReleaseAge>7</minimumReleaseAge>
+        </configuration>
       </plugin>
 
       <plugin>
