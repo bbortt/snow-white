@@ -44,7 +44,7 @@
     <org.mapstruct.version>1.6.3</org.mapstruct.version>
     <org.springdoc.version>3.2.1</org.springdoc.version>
     <!-- The 2.0.x line is the one built against Spring Boot 4.1; 1.1.x targets Boot 3. -->
-    <spring-ai.version>2.0.2</spring-ai.version>
+    <spring-ai.version>2.1.0</spring-ai.version>
     <wiremock-spring-boot.version>4.4.3</wiremock-spring-boot.version>
 
     <container.registry>ghcr.io</container.registry>
