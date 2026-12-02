@@ -40,7 +40,7 @@
          org.apache.kafka.common.utils.internals.ByteUtils -->
     <confluent.version>8.4.1</confluent.version>
     <google-protobuf.version>4.36.2</google-protobuf.version>
-    <grpc.version>1.85.1</grpc.version>
+    <grpc.version>1.86.0</grpc.version>
     <spring-cloud.version>4.1.4</spring-cloud.version>
 
     <protobuf-maven-plugin.version>5.1.12</protobuf-maven-plugin.version>
