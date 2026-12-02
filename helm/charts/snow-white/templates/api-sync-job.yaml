@@ -35,6 +35,12 @@ spec:
               imagePullPolicy: {{ .Values.image.pullPolicy | quote }}
               env:
               {{- include "snow-white.commonPodEnvironmentVariables" . | nindent 16 }}
+                # The agent's Micrometer bridge is off by default, and it is the only reader of
+                # Metrics.globalRegistry - without this the sync counter moves and is never
+                # exported. Nothing is duplicated by switching it on: this job carries no
+                # actuator, so that registry holds the counter alone.
+                - name: 'OTEL_INSTRUMENTATION_MICROMETER_ENABLED'
+                  value: 'true'
                 - name: 'SNOW_WHITE_API_SYNC_JOB_API-INDEX_BASE-URL'
                   value: '{{ printf "http://%s.%s.svc.cluster.local.:80" (include "snow-white.name" (dict "name" "api-index-api" "context" .)) (include "common.names.namespace" .) }}'
                 - name: 'SNOW_WHITE_API_SYNC_JOB_ARTIFACTORY_BASE-URL'

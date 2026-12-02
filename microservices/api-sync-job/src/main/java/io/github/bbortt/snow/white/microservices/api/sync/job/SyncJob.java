@@ -17,6 +17,7 @@ import io.github.bbortt.snow.white.microservices.api.sync.job.domain.model.ApiLo
 import io.github.bbortt.snow.white.microservices.api.sync.job.processing.ApiSyncProcessor;
 import io.github.bbortt.snow.white.microservices.api.sync.job.service.ApiCatalogService;
 import io.github.bbortt.snow.white.microservices.api.sync.job.service.CachingService;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -29,18 +30,25 @@ import org.springframework.stereotype.Component;
 @Component
 public class SyncJob {
 
+  private static final String SPECIFICATIONS_COUNTER =
+    "snow.white.sync.specifications";
+  private static final String LOAD_STATUS_TAG = "snow.white.load.status";
+
   private final List<ApiCatalogService> apiCatalogServices;
   private final ApiSyncProcessor apiSyncProcessor;
   private final CachingService cachingService;
+  private final MeterRegistry meterRegistry;
 
   public SyncJob(
     List<ApiCatalogService> apiCatalogServices,
     ApiSyncProcessor apiSyncProcessor,
-    CachingService cachingService
+    CachingService cachingService,
+    MeterRegistry meterRegistry
   ) {
     this.apiCatalogServices = apiCatalogServices;
     this.apiSyncProcessor = apiSyncProcessor;
     this.cachingService = cachingService;
+    this.meterRegistry = meterRegistry;
   }
 
   void syncCatalog() throws InterruptedException {
@@ -58,6 +66,31 @@ public class SyncJob {
     logger.info(
       "Successfully synchronized {} api specifications",
       apiLoadStatusCounts
+    );
+
+    countSpecificationsByLoadStatus(apiLoadStatusCounts);
+  }
+
+  /**
+   * Emits the aggregate the processor already computed, once per cycle and
+   * after it completed - so the registry stays off the concurrent path the
+   * workers run on, and an aborted cycle (a supplier that raised) counts
+   * nothing rather than counting a partial pass as a whole one.
+   * <p>
+   * Only the statuses the cycle actually reached get a series. The counter
+   * starts at zero on every process start and ends with the JVM, because
+   * cadence is the scheduler's: {@code PUBLISH_DEFERRED} is therefore read
+   * across runs, as an increase or a sum over a window, never as a rate within
+   * one series.
+   */
+  @RealizesSw(SwTraceables.SW_057_SYNC_CYCLE_COUNTS_BY_LOAD_STATUS)
+  private void countSpecificationsByLoadStatus(
+    Map<ApiLoadStatus, Long> apiLoadStatusCounts
+  ) {
+    apiLoadStatusCounts.forEach((loadStatus, count) ->
+      meterRegistry
+        .counter(SPECIFICATIONS_COUNTER, LOAD_STATUS_TAG, loadStatus.name())
+        .increment(count)
     );
   }
 

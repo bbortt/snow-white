@@ -46,9 +46,11 @@ const dockerDefaultArguments = [
   'OTEL_TRACES_EXPORTER=none',
 ];
 
+// Returns the finished run, so a test can assert on what the job wrote - the only place a
+// metric the agent exports on shutdown is visible from outside the JVM.
 const invokeApiSyncJobWithDocker = async (apiSyncJobEnv: {
   [key: string]: string;
-}): Promise<void> => {
+}) => {
   const dockerJobArguments =
     mapObjectToDockerEnvironmentArguments(apiSyncJobEnv);
   const commandLineArgs = [
@@ -59,7 +61,7 @@ const invokeApiSyncJobWithDocker = async (apiSyncJobEnv: {
 
   console.info(`Executing docker command: ${commandLineArgs.join(' ')}`);
 
-  await execa('docker', commandLineArgs);
+  return execa('docker', commandLineArgs, { all: true });
 };
 
 const createDefaultStubsAndInvokeApiSyncJob = async (
@@ -380,6 +382,66 @@ describe('API Sync Job', () => {
         expect(
           await wiremock.getRequestsForAPI('POST', ingestApiEndpoint),
         ).toHaveLength(1);
+      },
+      SMALL_BATCH_TIME,
+    );
+
+    // A meter that moves in a SimpleMeterRegistry proves nothing here: the counter leaves this
+    // process only if the agent's Micrometer bridge is switched on and the shutdown flush fires
+    // before the JVM exits, and the job exits long before any export interval elapses. The
+    // logging exporter puts whatever was exported into the job's own output, so this needs no
+    // collector alongside it.
+    it(
+      'should export the sync counter on shutdown',
+      async () => {
+        await stubForArtefactGet(
+          'petstore.json',
+          1,
+          JSON.parse(
+            // language=json
+            `{
+              "openapi": "3.1.2",
+              "info": {
+                "title": "Petstore API",
+                "version": "1.0.0",
+                "extensions": {
+                  "x-service-name": "example-application"
+                }
+              },
+              "paths": {}
+            }`,
+          ),
+        );
+        await stubForFileInfoGet('petstore.json', 1);
+        await stubForApiExistsGet('example-application', 'Petstore%20API', 1);
+
+        await stubForAqlQueryPost(
+          '*.json',
+          '{"repo": "snow-white-generic-local", "path": "/1/", "name": "petstore.json"}',
+        );
+        await stubForAqlQueryPost('*.yml', '');
+        await stubForAqlQueryPost('*.yaml', '');
+        await stubForIndexApiPost('/api/rest/v1/apis');
+
+        const { all } = await invokeApiSyncJobWithDocker({
+          ['SNOW_WHITE_API_SYNC_JOB_API-INDEX_BASE-URL']:
+            'http://wiremock:8080',
+          ['SNOW_WHITE_API_SYNC_JOB_ARTIFACTORY_BASE-URL']:
+            'http://wiremock:8080/artifactory',
+          ['SNOW_WHITE_API_SYNC_JOB_ARTIFACTORY_ACCESS-TOKEN']:
+            ARTIFACTORY_BEARER_TOKEN,
+          ['SNOW_WHITE_API_SYNC_JOB_ARTIFACTORY_REPOSITORY']:
+            'snow-white-generic-local',
+          // A later --env wins over an earlier one, so this replaces the exporter the shared
+          // default arguments switch off.
+          ['OTEL_METRICS_EXPORTER']: 'logging',
+          ['OTEL_INSTRUMENTATION_MICROMETER_ENABLED']: 'true',
+        });
+
+        expect(all).toContain('snow.white.sync.specifications');
+        // The dimension, not just the metric: a counter exported without it would carry the
+        // cycle's total and lose the index-outage signal the status separates out.
+        expect(all).toContain('snow.white.load.status');
       },
       SMALL_BATCH_TIME,
     );

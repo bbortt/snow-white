@@ -10,7 +10,9 @@ import static io.github.bbortt.snow.white.microservices.api.sync.job.domain.mode
 import static io.github.bbortt.snow.white.microservices.api.sync.job.domain.model.ApiLoadStatus.PUBLISHED;
 import static io.github.bbortt.snow.white.microservices.api.sync.job.domain.model.ApiLoadStatus.PUBLISH_DEFERRED;
 import static java.util.Collections.emptyList;
+import static java.util.Objects.requireNonNull;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -27,6 +29,8 @@ import io.github.bbortt.snow.white.microservices.api.sync.job.domain.model.ApiLo
 import io.github.bbortt.snow.white.microservices.api.sync.job.processing.ApiSyncProcessor;
 import io.github.bbortt.snow.white.microservices.api.sync.job.service.ApiCatalogService;
 import io.github.bbortt.snow.white.microservices.api.sync.job.service.CachingService;
+import io.micrometer.core.instrument.Tag;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -35,6 +39,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
@@ -56,6 +62,8 @@ class SyncJobUnitTest {
   @Mock
   private CachingService cachingService;
 
+  private SimpleMeterRegistry meterRegistry;
+
   private SyncJob fixture;
 
   @Captor
@@ -66,10 +74,13 @@ class SyncJobUnitTest {
 
   @BeforeEach
   void setup() {
+    meterRegistry = new SimpleMeterRegistry();
+
     fixture = new SyncJob(
       List.of(apiCatalogService1, apiCatalogService2),
       apiSyncProcessor,
-      cachingService
+      cachingService,
+      meterRegistry
     );
   }
 
@@ -90,7 +101,8 @@ class SyncJobUnitTest {
       fixture = new SyncJob(
         List.of(apiCatalogService1, apiCatalogService2),
         apiSyncProcessor,
-        cachingService
+        cachingService,
+        meterRegistry
       );
 
       // default processor behaviour
@@ -242,7 +254,12 @@ class SyncJobUnitTest {
 
     @Test
     void shouldHandleEmptyCatalogServices() throws InterruptedException {
-      fixture = new SyncJob(emptyList(), apiSyncProcessor, cachingService);
+      fixture = new SyncJob(
+        emptyList(),
+        apiSyncProcessor,
+        cachingService,
+        meterRegistry
+      );
 
       fixture.syncCatalog();
 
@@ -281,6 +298,146 @@ class SyncJobUnitTest {
 
       verify(cachingService).apiInformationIndexed(api);
       verify(cachingService).publishApiInformation(api);
+    }
+  }
+
+  @Nested
+  class SpecificationCounterTest {
+
+    private static final String SPECIFICATIONS_COUNTER =
+      "snow.white.sync.specifications";
+    private static final String LOAD_STATUS_TAG = "snow.white.load.status";
+
+    @BeforeEach
+    void setup() {
+      when(apiCatalogService1.getApiSpecificationLoaders()).thenReturn(
+        emptyList()
+      );
+      when(apiCatalogService2.getApiSpecificationLoaders()).thenReturn(
+        emptyList()
+      );
+    }
+
+    @Test
+    @VerifiesSw(SwTraceables.SW_057_SYNC_CYCLE_COUNTS_BY_LOAD_STATUS)
+    void shouldCountEverySpecificationUnderTheStatusItReached() throws InterruptedException {
+      when(apiSyncProcessor.process(any(), any())).thenReturn(
+        Map.of(PUBLISHED, 7L, PUBLISH_DEFERRED, 2L, LOADED, 1L)
+      );
+
+      fixture.syncCatalog();
+
+      assertThat(counterFor(PUBLISHED)).isEqualTo(7D);
+      assertThat(counterFor(PUBLISH_DEFERRED)).isEqualTo(2D);
+      assertThat(counterFor(LOADED)).isEqualTo(1D);
+    }
+
+    /**
+     * The deferral that distinguishes an index outage from a cycle with nothing
+     * to publish is the whole point of the dimension, so it is asserted apart
+     * from the other statuses rather than only as one entry in a map.
+     */
+    @Test
+    @VerifiesSw({
+      SwTraceables.SW_035_INDEX_OUTAGE_DEFERS_TO_NEXT_CYCLE,
+      SwTraceables.SW_057_SYNC_CYCLE_COUNTS_BY_LOAD_STATUS,
+    })
+    void shouldSeparateDeferredPublicationsFromTheOnesTheIndexAlreadyHeld() throws InterruptedException {
+      when(apiSyncProcessor.process(any(), any())).thenReturn(
+        Map.of(PUBLISH_DEFERRED, 3L, LOADED, 4L)
+      );
+
+      fixture.syncCatalog();
+
+      assertThat(counterFor(PUBLISH_DEFERRED)).isEqualTo(3D);
+      assertThat(counterFor(LOADED)).isEqualTo(4D);
+    }
+
+    /**
+     * Every constant reaches the metric under its own name: the ten are not
+     * interchangeable to an operator, and collapsing any of them into a success
+     * or failure bucket would leave only "somebody should be talked to".
+     */
+    @ParameterizedTest
+    @EnumSource(ApiLoadStatus.class)
+    @VerifiesSw(SwTraceables.SW_057_SYNC_CYCLE_COUNTS_BY_LOAD_STATUS)
+    void shouldTagTheCounterWithTheLoadStatusConstantItself(
+      ApiLoadStatus loadStatus
+    ) throws InterruptedException {
+      when(apiSyncProcessor.process(any(), any())).thenReturn(
+        Map.of(loadStatus, 1L)
+      );
+
+      fixture.syncCatalog();
+
+      assertThat(counterFor(loadStatus)).isEqualTo(1D);
+    }
+
+    /**
+     * The load status is the counter's only dimension, and it is drawn from a
+     * bounded set. An unbounded one - the API identity, say - would multiply the
+     * series by the catalog's size.
+     */
+    @Test
+    @VerifiesSw(SwTraceables.SW_057_SYNC_CYCLE_COUNTS_BY_LOAD_STATUS)
+    void shouldDimensionTheCounterByTheLoadStatusAlone() throws InterruptedException {
+      when(apiSyncProcessor.process(any(), any())).thenReturn(
+        Map.of(PUBLISHED, 1L)
+      );
+
+      fixture.syncCatalog();
+
+      var counter = requireNonNull(
+        meterRegistry.find(SPECIFICATIONS_COUNTER).counter()
+      );
+
+      assertThat(counter.getId().getTags())
+        .extracting(Tag::getKey)
+        .containsExactly(LOAD_STATUS_TAG);
+    }
+
+    @Test
+    void shouldNotCountAStatusTheCycleDidNotReach() throws InterruptedException {
+      when(apiSyncProcessor.process(any(), any())).thenReturn(
+        Map.of(PUBLISHED, 1L)
+      );
+
+      fixture.syncCatalog();
+
+      assertThat(
+        meterRegistry
+          .find(SPECIFICATIONS_COUNTER)
+          .tag(LOAD_STATUS_TAG, PUBLISH_DEFERRED.name())
+          .counter()
+      ).isNull();
+    }
+
+    /**
+     * An aborted cycle has no aggregate to emit - the processor rethrows instead
+     * of returning one - so a partial pass must not be counted as a whole one.
+     */
+    @Test
+    void shouldCountNothingWhenTheCycleAborts() throws InterruptedException {
+      when(apiSyncProcessor.process(any(), any())).thenThrow(
+        new IllegalStateException("aborted")
+      );
+
+      assertThatThrownBy(() -> fixture.syncCatalog()).isInstanceOf(
+        IllegalStateException.class
+      );
+
+      assertThat(
+        meterRegistry.find(SPECIFICATIONS_COUNTER).counters()
+      ).isEmpty();
+    }
+
+    private double counterFor(ApiLoadStatus loadStatus) {
+      return requireNonNull(
+        meterRegistry
+          .find(SPECIFICATIONS_COUNTER)
+          .tag(LOAD_STATUS_TAG, loadStatus.name())
+          .counter()
+      ).count();
     }
   }
 }
