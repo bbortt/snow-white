@@ -44,7 +44,7 @@ jobs:
           BASE_HREF: ${{ github.base_ref }}
         run: git fetch --depth=1 origin "$BASE_HREF"
       - name: oasdiff
-        uses: oasdiff/oasdiff-action/changelog@8a211b41745fcecdfa4a86531ffbf08934fb14f6
+        uses: oasdiff/oasdiff-action/changelog@8bf13f088a1c9fd69292cb7694a35b0da07b5915
         with:
           base: 'origin/${{ github.base_ref }}:${{ matrix.spec }}'
           revision: 'HEAD:${{ matrix.spec }}'
