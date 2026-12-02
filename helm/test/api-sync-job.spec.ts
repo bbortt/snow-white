@@ -360,9 +360,22 @@ describe('API Sync Job', () => {
       });
 
       describe('env', () => {
-        it('should deploy 3+1+3+1 environment variables by default', async () => {
+        it('should deploy 3+1+1+3+1 environment variables by default', async () => {
           const apiSyncJob = await renderAndGetApiSyncJobContainer();
-          expect(apiSyncJob.env).toHaveLength(8);
+          // 1 Logging + 2 OTEL + 1 Micrometer bridge + 1 JAVA_TOOL_OPTIONS + 3 default + 1 token
+          expect(apiSyncJob.env).toHaveLength(9);
+        });
+
+        // SW-057: the counter reaches the collector only through the agent's Micrometer bridge,
+        // and the bridge is off unless asked for. No assertion inside the JVM can fail on this.
+        it('should enable the agent bridge that exports the sync counter', async () => {
+          const apiSyncJob = await renderAndGetApiSyncJobContainer();
+
+          const micrometerBridge = apiSyncJob.env.find(
+            (env) => env.name === 'OTEL_INSTRUMENTATION_MICROMETER_ENABLED',
+          );
+          expect(micrometerBridge).toBeDefined();
+          expect(micrometerBridge.value).toBe('true');
         });
 
         it('should include default log pattern', async () => {
@@ -508,8 +521,8 @@ describe('API Sync Job', () => {
               }),
             );
 
-            // 1 Logging + 2 OTEL + 1 JAVA_TOOL_OPTIONS + 4 default + 1 custom configuration
-            expect(apiSyncJob.env).toHaveLength(9);
+            // 1 Logging + 2 OTEL + 1 Micrometer bridge + 1 JAVA_TOOL_OPTIONS + 4 default + 1 custom configuration
+            expect(apiSyncJob.env).toHaveLength(10);
 
             const customEnv = apiSyncJob.env.find(
               (env) => env.name === envVarName,
@@ -598,8 +611,8 @@ describe('API Sync Job', () => {
               }),
             );
 
-            // 1 Logging + 2 OTEL + 1 JAVA_TOOL_OPTIONS + 4 default + 1 operator setting
-            expect(apiSyncJob.env).toHaveLength(9);
+            // 1 Logging + 2 OTEL + 1 Micrometer bridge + 1 JAVA_TOOL_OPTIONS + 4 default + 1 operator setting
+            expect(apiSyncJob.env).toHaveLength(10);
 
             const operatorSetting = apiSyncJob.env.find(
               (env) => env.name === envVarName,
@@ -646,8 +659,8 @@ describe('API Sync Job', () => {
             }),
           );
 
-          // 1 Logging + 2 OTEL + 1 JAVA_TOOL_OPTIONS + 4 default + 2 additional
-          expect(apiSyncJob.env).toHaveLength(10);
+          // 1 Logging + 2 OTEL + 1 Micrometer bridge + 1 JAVA_TOOL_OPTIONS + 4 default + 2 additional
+          expect(apiSyncJob.env).toHaveLength(11);
 
           const authorEnv = apiSyncJob.env.find((env) => env.name === 'author');
           expect(authorEnv).toBeDefined();
