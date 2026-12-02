@@ -30,7 +30,15 @@ import org.springframework.context.annotation.Configuration;
 @RealizesSw(SwTraceables.SW_057_SYNC_CYCLE_COUNTS_BY_LOAD_STATUS)
 public class MetricsConfig {
 
-  @Bean
+  /**
+   * {@code destroyMethod} is emptied on purpose. Spring infers a {@code close()} on an
+   * {@code AutoCloseable} bean, and {@code MeterRegistry} declares one - so the context shutdown
+   * would close a JVM-global singleton this module merely borrows, taking its child registries
+   * with it. A closed registry hands out noop meters and cannot be reopened, which is the one
+   * failure this job cannot survive: its whole export happens during the shutdown it would be
+   * closed by.
+   */
+  @Bean(destroyMethod = "")
   public MeterRegistry meterRegistry() {
     return Metrics.globalRegistry;
   }
