@@ -8,7 +8,7 @@ cycle
 
 **Lens**: SW
 
-**Status**: planned
+**Status**: active
 
 **Description**
 At the end of each sync cycle that completes, `api-sync-job` increments
@@ -26,6 +26,16 @@ No count is computed for the metric, and the workers do not touch the registry.
 exposing `Metrics.globalRegistry` — the registry the agent bridges
 ([ARCH-026](ARCH-026-durations-derived-from-spans-counts-instrumented.md)); it carries neither
 `spring-boot-starter-actuator` nor the OpenTelemetry Spring Boot starter today.
+
+The agent's Micrometer bridge is off unless asked for: its `micrometer-1.5` instrumentation
+declares `defaultEnabled()` as `false`, because on an actuator-bearing service it would duplicate
+JVM metrics the agent already emits.
+Every deployment of this job therefore sets `OTEL_INSTRUMENTATION_MICROMETER_ENABLED` to `true`,
+and nothing is duplicated by doing so: without actuator, the global registry holds this counter
+alone.
+A registry the agent does not read makes the counter unobservable while every in-JVM assertion
+about it still passes, which is why the deployment flag is part of this specification rather than
+of its deployment notes.
 
 The counter lives in a short-lived process, which is what it is read with rather than something it
 compromises.
@@ -74,6 +84,8 @@ A test asserts the counter's tag keys are exactly the load status, per
 A review confirms no registry interaction occurs inside `ApiSyncProcessor`'s workers.
 An application test asserts a completed job run exports the counter, since a meter that moves in a
 `SimpleMeterRegistry` proves nothing about a process that exits before an export interval elapses.
+A chart test asserts the rendered job sets the Micrometer bridge flag, which is the one part of
+this that no test inside the JVM can fail on.
 
 ## Relations
 
