@@ -1,5 +1,5 @@
 name: 'Set up Maven'
-description: 'Installs a Temurin JDK and restores the shared Maven repository.'
+description: 'Installs a Temurin JDK, restores the shared Maven repository and caches the wrapper.'
 
 inputs:
   java-version:
@@ -39,8 +39,18 @@ runs:
       id: restore
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
-        path: |
-          ~/.m2/repository
-          ~/.m2/wrapper
-        key: maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
-        restore-keys: 'maven-'
+        path: '~/.m2/repository'
+        key: maven-repository-${{ hashFiles('**/pom.xml') }}
+        restore-keys: 'maven-repository-'
+    # Its own entry, and the only one here that saves - from any ref, because it is 8 MB and its key
+    # moves only when the wrapper does, so it hits on practically every run. Sharing the repository's
+    # pom-hash key cost three native legs a 429 on 'apache-maven-3.10.2-bin.zip' itself: a dependency
+    # bump invalidated the wrapper along with the repository, and then every job re-fetched Maven
+    # from the host that was rate limiting it. 'setup-java' kept these two separate for the same
+    # reason. Keep the key prefixes distinct as well - 'maven-' as a restore fallback would match
+    # this entry and restore a wrapper where a repository was asked for.
+    - name: Cache Maven Wrapper
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: '~/.m2/wrapper'
+        key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
