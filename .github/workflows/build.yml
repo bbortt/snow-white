@@ -5,8 +5,12 @@ on:
     branches:
       - '**'
   pull_request:
-    branches:
-      - main
+    # No 'branches' filter, deliberately: a pull request based on another pull request's branch
+    # would get no run at all. The push run defers to the pull-request run whenever a pull request
+    # is open - 'detect-open-pr' does not care what that request targets - and filtering on 'main'
+    # meant the deferred-to run never existed, so a stacked pull request reported nothing but
+    # skipped checks. Green by omission, which reads exactly like green.
+    #
     # The gates below read the payload's label list, which is frozen when the run is created, and
     # 'labeled' is not one of the default types: labelling an open pull request left them judging
     # the labels it had beforehand, so asking for application tests meant pushing an empty commit.
