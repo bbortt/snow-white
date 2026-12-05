@@ -2,8 +2,9 @@ name: OpenAPI Checks
 
 on:
   pull_request:
-    branches:
-      - main
+    # No 'branches' filter, as in build.yml: a spec change on a stacked pull request needs the
+    # breaking-change changelog too, and 'Fetch References' already diffs against '$BASE_HREF'
+    # rather than assuming 'main'.
     paths:
       - '.github/workflows/oasdiff.yml'
       - 'microservices/**/src/main/resources/openapi/**/*.yml'
