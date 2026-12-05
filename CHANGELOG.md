@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.8.0](https://github.com/bbortt/snow-white/compare/v2.7.0...v2.8.0) (2026-12-05)
+
+### Features
+
+- **api-sync-job:** count a sync cycle's specifications by load status ([42ded6e](https://github.com/bbortt/snow-white/commit/42ded6e829a6523858e8181dc6a012b77d1eb171))
+- **openapi-coverage-stream:** bill the specification walk to the fetch phase ([5c25f11](https://github.com/bbortt/snow-white/commit/5c25f11ca9e491119508a4051857e272f91740dc))
+- **openapi-coverage-stream:** make the telemetry query a span boundary ([81b53cf](https://github.com/bbortt/snow-white/commit/81b53cf9fd1c51697eff4ef5e9e4086826e79aa7))
+
+### Bug Fixes
+
+- **api-sync-job:** keep the global meter registry out of Spring's destroy path ([de8cfb0](https://github.com/bbortt/snow-white/commit/de8cfb0c559d406398a7a1b7d7f9ee010859d8f3))
+
 ## [2.7.0](https://github.com/bbortt/snow-white/compare/v2.6.3...v2.7.0) (2026-11-28)
 
 ### Features
