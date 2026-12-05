@@ -41,7 +41,15 @@ runs:
       with:
         path: '~/.m2/repository'
         key: maven-repository-${{ hashFiles('**/pom.xml') }}
-        restore-keys: 'maven-repository-'
+        # The second fallback is setup-java's last entry on 'main', in full rather than by prefix:
+        # 'setup-java-Linux-x64-maven-' also prefixes the wrapper entry, which is newer and would
+        # win, handing a wrapper archive to a job that asked for a repository. Without it, every leg
+        # on every ref cold-resolves the whole reactor until a green 'ci' on 'main' writes the new
+        # key - and a 429 inside that window is what would stop the build that ends it. Delete the
+        # line once that has happened.
+        restore-keys: |
+          maven-repository-
+          setup-java-Linux-x64-maven-246d81acd836a22f14f539daf893e5fc1dd5b73e8726a9e9566004ca4a6ff6ed
     # Its own entry, and the only one here that saves - from any ref, because it is 8 MB and its key
     # moves only when the wrapper does, so it hits on practically every run. Sharing the repository's
     # pom-hash key cost three native legs a 429 on 'apache-maven-3.10.2-bin.zip' itself: a dependency
@@ -49,8 +57,15 @@ runs:
     # from the host that was rate limiting it. 'setup-java' kept these two separate for the same
     # reason. Keep the key prefixes distinct as well - 'maven-' as a restore fallback would match
     # this entry and restore a wrapper where a repository was asked for.
+    #
+    # The second fallback adopts the entry setup-java's 'cache: maven' left on 'main' - same
+    # 'maven-wrapper.properties' hash, different prefix. Without it this entry can only be written
+    # by a green job ('actions/cache' saves under 'post-if: success()'), and no job can go green
+    # while Central is refusing to serve the wrapper: the first run after the rename deadlocked
+    # exactly there. Once a green job has saved the new key the fallback is dead weight.
     - name: Cache Maven Wrapper
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
         path: '~/.m2/wrapper'
         key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+        restore-keys: 'setup-java-Linux-x64-maven-wrapper-'
