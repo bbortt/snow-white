@@ -122,7 +122,7 @@ jobs:
           persist-credentials: false
           submodules: true
       - name: Set up Maven
-        uses: ./.github/actions/setup-maven
+        uses: $/.github/actions/setup-maven
         with:
           java-version: 25
       # 'helm' holds no Java: there is nothing to mutate, but its `verify` shells out to

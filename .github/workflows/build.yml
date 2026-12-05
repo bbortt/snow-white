@@ -98,7 +98,7 @@ jobs:
           submodules: true
       - name: Set up Maven
         id: maven
-        uses: ./.github/actions/setup-maven
+        uses: $/.github/actions/setup-maven
         with:
           java-version: ${{ matrix.java }}
       - name: Fetch Helm Dependencies
@@ -170,9 +170,7 @@ jobs:
           steps.maven.outputs.cache-primary-key != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
-          path: |
-            ~/.m2/repository
-            ~/.m2/wrapper
+          path: '~/.m2/repository'
           key: ${{ steps.maven.outputs.cache-primary-key }}
   app-tests:
     name: Application Tests
@@ -226,7 +224,7 @@ jobs:
       # javac-25 jar on the temurin-27 JRE. Closing it needs either a second leg here pinned to 25
       # or a 27 publish, and publishing deliberately stays on 25.
       - name: Set up Maven
-        uses: ./.github/actions/setup-maven
+        uses: $/.github/actions/setup-maven
         with:
           java-version: 27
       - name: Create Docker Network
@@ -297,7 +295,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Maven
-        uses: ./.github/actions/setup-maven
+        uses: $/.github/actions/setup-maven
         with:
           java-version: 25
       - name: Install pnpm
@@ -356,7 +354,7 @@ jobs:
       #
       # deploy.yml's 'publish-native-images' runs Maven on 25, so release is 25 on both sides.
       - name: Set up Maven
-        uses: ./.github/actions/setup-maven
+        uses: $/.github/actions/setup-maven
         with:
           java-version: 27
       - name: Create Docker Network
