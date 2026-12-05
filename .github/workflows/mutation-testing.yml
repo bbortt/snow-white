@@ -121,11 +121,9 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
         with:
-          cache: maven
-          distribution: 'temurin'
           java-version: 25
       # 'helm' holds no Java: there is nothing to mutate, but its `verify` shells out to
       # `helm template` and would need the chart dependencies fetched first. Excluded from

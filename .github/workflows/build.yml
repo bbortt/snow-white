@@ -92,18 +92,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
-      # 'cache: maven' keys on the pom hashes only, with no java-version component, so every job in
-      # this workflow shares one entry and whichever finishes first saves it. These two legs only
-      # 'verify', so they contribute downloaded dependencies and nothing else - but 'app-tests' and
-      # 'native-tests' share the same key and do run 'clean install' on JDK 27, so a restored ~/.m2
-      # can hold reactor snapshots that javac 27 produced. Benign here, because 'verify' on the full
-      # reactor rebuilds every module from source and resolves siblings from the reactor rather than
-      # the repository. Give the legs their own '-Dmaven.repo.local' if that ever stops being true.
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      - name: Set up Maven
+        id: maven
+        uses: ./.github/actions/setup-maven
         with:
-          cache: maven
-          distribution: 'temurin'
           java-version: ${{ matrix.java }}
       - name: Fetch Helm Dependencies
         run: |
@@ -156,6 +148,28 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.organization=bbortt-github \
             -Dsonar.projectKey=bbortt_snow-white
+      # The only saver in the repository, and last in the job so a green build's cache carries
+      # Sonar's plugin jars as well. A save from a pull request lands in that request's cache
+      # scope, which no other run can read - twenty-eight of those are what pushed this repository
+      # past its 10 GB budget and evicted the entry on 'main' that every pull request restores
+      # from.
+      #
+      # Green builds only, hence no '!cancelled()': a duplicate key is a warning rather than a
+      # refresh, so whichever run saves first owns that key until a pom moves it. A run that died
+      # in 'Fetch Helm Dependencies' would own a near-empty repository, and one that died on a 429
+      # mid-resolution would own Maven's negative resolution state with it - nothing passes '-U',
+      # so every restoring job would inherit the misses. Losing a red build's downloads is the
+      # cheaper mistake.
+      - name: Save Maven Repository
+        if: >-
+          github.ref == 'refs/heads/main' && matrix.java == 25 &&
+          steps.maven.outputs.cache-primary-key != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ steps.maven.outputs.cache-primary-key }}
   app-tests:
     name: Application Tests
     if: >-
@@ -207,11 +221,9 @@ jobs:
       # match, and this one is 27/27 - so nothing covers the combination that actually ships, a
       # javac-25 jar on the temurin-27 JRE. Closing it needs either a second leg here pinned to 25
       # or a 27 publish, and publishing deliberately stays on 25.
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
         with:
-          cache: maven
-          distribution: 'temurin'
           java-version: 27
       - name: Create Docker Network
         run: docker network create github_actions
@@ -280,11 +292,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
         with:
-          cache: maven
-          distribution: 'temurin'
           java-version: 25
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
@@ -341,11 +351,9 @@ jobs:
       # - but it is why this leg cannot prove the native images against a 27 toolchain.
       #
       # deploy.yml's 'publish-native-images' runs Maven on 25, so release is 25 on both sides.
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      - name: Set up Maven
+        uses: ./.github/actions/setup-maven
         with:
-          cache: maven
-          distribution: 'temurin'
           java-version: 27
       - name: Create Docker Network
         run: docker network create github_actions
