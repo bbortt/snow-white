@@ -96,12 +96,16 @@ updates:
   - package-ecosystem: 'maven'
     directory: '/'
     schedule:
-      interval: 'daily'
+      interval: 'weekly'
     cooldown:
       default-days: 7
     assignees:
       - bbortt
     labels:
+      # a grouped pull request is titled after the group, so the title matches in build.yml
+      # ('citrus.version', 'hibernate-validator', 'native-maven-plugin') cannot see what is inside
+      # it; the label is what still forces the application tests
+      - 'include:apptests'
       - 'severity:low'
       - 'status:ready-for-review'
     groups:
@@ -111,6 +115,20 @@ updates:
           - 'io.opentelemetry:*'
           - 'io.opentelemetry.instrumentation:*'
           - 'io.opentelemetry.javaagent:*'
+      # its own group even for a patch: the BOM moves transitive versions across every module, and a
+      # pin that reads as stale beside it is often a deliberate pairing - not a thing to judge from
+      # inside a fifteen-dependency diff
+      spring-boot:
+        patterns:
+          - 'org.springframework.boot:*'
+      # everything else as one weekly pull request: one CI board instead of fifteen. Majors are left
+      # out of it and still arrive alone, since those are the ones worth bisecting
+      maven-dependencies:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
   - package-ecosystem: 'gitsubmodule'
     directory: '/opentelemetry-proto'
     schedule:
