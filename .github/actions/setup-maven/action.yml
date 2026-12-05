@@ -1,0 +1,46 @@
+name: 'Set up Maven'
+description: 'Installs a Temurin JDK and restores the shared Maven repository.'
+
+inputs:
+  java-version:
+    description: 'Temurin major version to install.'
+    required: true
+
+outputs:
+  cache-primary-key:
+    description: >-
+      The key the restore looked for. Pass this to 'actions/cache/save' rather than hashing the
+      poms a second time: by then the build has generated poms of its own under 'target/', which
+      'hashFiles' globs happily - it does not read '.gitignore' - and a key computed after the
+      build is one the restore can never match.
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up JDK
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      with:
+        distribution: 'temurin'
+        java-version: ${{ inputs.java-version }}
+    # Not 'cache: maven' from setup-java: that keys on the pom hashes with no fallback, so every
+    # dependency bump misses outright and re-downloads the whole reactor from Maven Central - which
+    # is how a 429 lands on a green change. It also saves from whatever ref missed, so each pull
+    # request left its own ~490 MB copy behind and the 10 GB repository budget evicted the entry on
+    # 'main' that everything else restores from.
+    #
+    # Restore-only, with the prefix as a fallback: a changed pom now restores the nearest previous
+    # repository and fetches the delta. Only 'ci' on 'main' saves, so there is one lineage.
+    #
+    # The key has no java-version component, deliberately - every leg wants the same artifacts, and
+    # the one saver only ever runs 'verify', so no reactor snapshot of either javac's making reaches
+    # the cache. Give a leg its own '-Dmaven.repo.local' if that stops being true.
+    - name: Restore Maven Repository
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+        key: maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+        restore-keys: 'maven-'
