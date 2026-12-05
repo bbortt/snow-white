@@ -2,8 +2,10 @@ name: Pull-Request Checks
 
 on:
   pull_request:
-    branches:
-      - main
+    # No 'branches' filter: a pull request based on another pull request's branch is still a pull
+    # request, and filtering on 'main' left stacked work without Dependency Review, the chart score
+    # or zizmor. See the same note in build.yml.
+    #
     # The gates below read the payload's label list, which is frozen when the run is created, and
     # 'labeled' is not one of the default types: labelling an open pull request left them judging
     # the labels it had beforehand, so asking for application tests meant pushing an empty commit.
