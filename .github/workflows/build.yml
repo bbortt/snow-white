@@ -79,8 +79,11 @@ jobs:
         needs.detect-open-pr.outputs.has_open_pr != 'true' ||
         contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
         contains(github.event.pull_request.title, 'citrus.version') ||
-        contains(github.event.pull_request.title, 'hibernate-validator') ||
-        contains(github.event.pull_request.title, 'native-maven-plugin')
+        contains(github.event.pull_request.title, 'native-maven-plugin') ||
+        contains(github.event.pull_request.title, 'rest-assured') ||
+        contains(github.event.pull_request.title, 'spring-boot') ||
+        contains(github.event.pull_request.title, 'springdoc') ||
+        contains(github.event.pull_request.title, 'swagger')
       )
     permissions:
       contents: read
@@ -180,7 +183,10 @@ jobs:
         github.event_name == 'schedule' ||
         contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
         contains(github.event.pull_request.title, 'citrus.version') ||
-        contains(github.event.pull_request.title, 'hibernate-validator')
+        contains(github.event.pull_request.title, 'rest-assured') ||
+        contains(github.event.pull_request.title, 'spring-boot') ||
+        contains(github.event.pull_request.title, 'springdoc') ||
+        contains(github.event.pull_request.title, 'swagger')
       )
     runs-on: ubuntu-24.04
     needs: ci
@@ -324,8 +330,11 @@ jobs:
         github.event_name == 'schedule' ||
         contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
         contains(github.event.pull_request.title, 'citrus.version') ||
-        contains(github.event.pull_request.title, 'hibernate-validator') ||
-        contains(github.event.pull_request.title, 'native-maven-plugin')
+        contains(github.event.pull_request.title, 'native-maven-plugin') ||
+        contains(github.event.pull_request.title, 'rest-assured') ||
+        contains(github.event.pull_request.title, 'spring-boot') ||
+        contains(github.event.pull_request.title, 'springdoc') ||
+        contains(github.event.pull_request.title, 'swagger')
       )
     runs-on: ubuntu-24.04
     needs: ci
