@@ -237,7 +237,7 @@ jobs:
         run: docker network create github_actions
       - name: Rebuild JAR
         run: |
-          ./mvnw -B clean install \
+          ./mvnw -B install \
             -b smart -T4C \
             -Pprod \
             -DskipTests \
@@ -370,7 +370,7 @@ jobs:
         run: docker network create github_actions
       - name: Rebuild JAR
         run: |
-          ./mvnw -B clean install \
+          ./mvnw -B install \
             -b smart -T4C \
             -Pprod \
             -DskipTests \
