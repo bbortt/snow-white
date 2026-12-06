@@ -72,6 +72,16 @@
         <scope>import</scope>
       </dependency>
 
+      <!-- The BOM, not the single artifact: since 7.0.0 the JSON path engine is a separate
+           dependency that must move in lockstep with rest-assured itself. -->
+      <dependency>
+        <groupId>io.rest-assured</groupId>
+        <artifactId>rest-assured-bom</artifactId>
+        <version>7.0.0</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
       <dependency>
         <groupId>org.eclipse.jetty.ee10</groupId>
         <artifactId>jetty-ee10-bom</artifactId>
@@ -172,12 +182,6 @@
         <version>${spring-retry.version}</version>
       </dependency>
 
-      <dependency>
-        <groupId>io.rest-assured</groupId>
-        <artifactId>rest-assured</artifactId>
-        <version>7.0.0</version>
-        <scope>test</scope>
-      </dependency>
       <dependency>
         <groupId>org.wiremock.integrations</groupId>
         <artifactId>wiremock-spring-boot</artifactId>
