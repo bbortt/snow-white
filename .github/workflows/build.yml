@@ -81,7 +81,8 @@ jobs:
         contains(github.event.pull_request.title, 'citrus.version') ||
         contains(github.event.pull_request.title, 'native-maven-plugin') ||
         contains(github.event.pull_request.title, 'spring-boot') ||
-        contains(github.event.pull_request.title, 'springdoc')
+        contains(github.event.pull_request.title, 'springdoc') ||
+        contains(github.event.pull_request.title, 'swagger')
       )
     permissions:
       contents: read
@@ -182,7 +183,8 @@ jobs:
         contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
         contains(github.event.pull_request.title, 'citrus.version') ||
         contains(github.event.pull_request.title, 'spring-boot') ||
-        contains(github.event.pull_request.title, 'springdoc')
+        contains(github.event.pull_request.title, 'springdoc') ||
+        contains(github.event.pull_request.title, 'swagger')
       )
     runs-on: ubuntu-24.04
     needs: ci
@@ -328,7 +330,8 @@ jobs:
         contains(github.event.pull_request.title, 'citrus.version') ||
         contains(github.event.pull_request.title, 'native-maven-plugin') ||
         contains(github.event.pull_request.title, 'spring-boot') ||
-        contains(github.event.pull_request.title, 'springdoc')
+        contains(github.event.pull_request.title, 'springdoc') ||
+        contains(github.event.pull_request.title, 'swagger')
       )
     runs-on: ubuntu-24.04
     needs: ci
