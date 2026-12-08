@@ -1,6 +1,7 @@
 metrics/infra:
   receivers:
     - otlp
+    - span_metrics
   processors:
     - memory_limiter
     - filter/all-external-services
@@ -8,6 +9,14 @@ metrics/infra:
     - batch
   exporters:
     - debug/basic
+traces/span-metrics:
+  receivers:
+    - otlp
+  processors:
+    - memory_limiter
+    - filter/all-external-services
+  exporters:
+    - span_metrics
 traces/otel-event-filter:
   receivers:
     - otlp

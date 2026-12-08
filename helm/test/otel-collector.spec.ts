@@ -16,7 +16,7 @@ import {
 import { join } from 'node:path';
 
 const defaultConfigmapChecksum =
-  'f953dba13fe154571c7265314745fa5dcd4ee1a7882c288665ab21976d32b793';
+  'a5ed18929f9abf26d080c8d17ceba92bd5215d1ad5b487461f169369980c3b9f';
 
 describe('OTEL Collector', () => {
   const renderAndGetDeployment = async (manifests?: any[]) => {
@@ -1069,7 +1069,7 @@ describe('OTEL Collector', () => {
 
       expect(metadata.annotations).toStrictEqual({
         'checksum/config':
-          '71004e0caea4d3abd0b4fbe65e0e2bf62cc1c8e74548dc4276fa2471f2804822',
+          'c27c7357db6bd8d8a970254df047d678b4d267b5b96fbf492a5275e86089c96b',
       });
     });
 
@@ -1079,7 +1079,7 @@ describe('OTEL Collector', () => {
         expectedFile: 'pipeline-without-logs.yaml',
         connectToExternalOtelCollector: { exportLogs: false },
         checksumn:
-          '9d935e063f871eb60816938b4311d161aee13082c4cd46c263b8d0af64114188',
+          'e04649ae17d7377d6dbe67c6132476c0ecdecffcd7d184adfbdea5b91a608759',
       },
       {
         type: 'metrics',
@@ -1093,7 +1093,7 @@ describe('OTEL Collector', () => {
         expectedFile: 'pipeline-without-traces.yaml',
         connectToExternalOtelCollector: { exportTraces: false },
         checksumn:
-          '04264a25920d80e6d4fe35cab67868c82848b2abb0fa8d37d6c50f6d67ceaaae',
+          '3c46915713cf7775de279bc3b753f2c5270fa44ef222eac8f78f40f30b0c0f21',
       },
     ])(
       'should skip exporting: $type',
@@ -1134,6 +1134,72 @@ describe('OTEL Collector', () => {
         });
       },
     );
+
+    describe('span metrics connector', () => {
+      const renderAndGetConfig = async (connectToExternalOtelCollector?: any) =>
+        extractConfigMapData(
+          (
+            await renderAndGetOtelCollectorConfig(
+              connectToExternalOtelCollector
+                ? await renderHelmChart({
+                    chartPath: 'charts/snow-white',
+                    values: {
+                      otelCollector: { connectToExternalOtelCollector },
+                    },
+                  })
+                : undefined,
+            )
+          ).data,
+        );
+
+      it('should carry the namespace and seconds unit ARCH-026 names', async () => {
+        const snowWhiteConfig = await renderAndGetConfig();
+
+        expect(snowWhiteConfig.connectors.span_metrics).toStrictEqual({
+          namespace: 'snow.white.span',
+          histogram: { unit: 's' },
+          dimensions: [{ name: 'snow.white.outcome' }],
+        });
+      });
+
+      it('should read spans ahead of groupbytrace, admitting only own services', async () => {
+        const snowWhiteConfig = await renderAndGetConfig();
+
+        const pipeline =
+          snowWhiteConfig.service.pipelines['traces/span-metrics'];
+        expect(pipeline.receivers).toStrictEqual(['otlp']);
+        expect(pipeline.processors).toStrictEqual([
+          'memory_limiter',
+          'filter/all-external-services',
+        ]);
+        expect(pipeline.exporters).toStrictEqual(['span_metrics']);
+      });
+
+      it('should keep deriving metrics when traces are not exported', async () => {
+        const snowWhiteConfig = await renderAndGetConfig({
+          exportTraces: false,
+        });
+
+        expect(snowWhiteConfig.connectors.span_metrics).toBeDefined();
+        expect(
+          snowWhiteConfig.service.pipelines['traces/span-metrics'],
+        ).toBeDefined();
+        expect(
+          snowWhiteConfig.service.pipelines['metrics/infra'].receivers,
+        ).toContain('span_metrics');
+      });
+
+      it('should drop the connector together with its only consumer', async () => {
+        const snowWhiteConfig = await renderAndGetConfig({
+          exportMetrics: false,
+        });
+
+        expect(snowWhiteConfig.connectors).toBeUndefined();
+        expect(
+          snowWhiteConfig.service.pipelines['traces/span-metrics'],
+        ).toBeUndefined();
+      });
+    });
   });
 
   describe('ServiceAccount', () => {
