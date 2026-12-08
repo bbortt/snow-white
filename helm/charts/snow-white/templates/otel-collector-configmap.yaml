@@ -107,6 +107,33 @@ data:
       resource/cleanup:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+    {{- if .Values.otelCollector.connectToExternalOtelCollector.exportMetrics }}
+    connectors:
+      # Reads only what 'filter/all-external-services' admits - Snow-White's own services - because
+      # the same 'otlp' receiver also carries every span of every customer application under test.
+      #
+      # The derivation measures the spans that arrive, so a head sampler on a Snow-White service
+      # turns every series below into an estimate scaled by a rate the metric does not carry.
+      # Nothing errors and the dashboards keep rendering, which is why nothing in this chart sets
+      # 'OTEL_TRACES_SAMPLER' for these services and no value is offered that would. The generic
+      # 'additionalEnvs' passthrough can still force one, and doing so means abandoning the
+      # derived metrics rather than merely reducing their volume.
+      #
+      # Gated on 'exportMetrics' together with 'metrics/infra', its only consumer: a connector no
+      # pipeline receives makes the collector refuse to start, which would crash-loop the bundled
+      # collector for a deployment that had merely declined to forward metrics.
+      #
+      # 'namespace' and the histogram 'unit' are both set away from their defaults
+      # ('traces.span.metrics', milliseconds) deliberately: the names are the operator-visible
+      # contract, and seconds match the Micrometer bridge's base unit on the code-instrumented side
+      # so one dashboard never mixes the two scales.
+      span_metrics:
+        namespace: snow.white.span
+        histogram:
+          unit: s
+        dimensions:
+          - name: snow.white.outcome
+    {{- end }}
     extensions:
       health_check:
         endpoint: "0.0.0.0:13133"
@@ -166,6 +193,7 @@ data:
         metrics/infra:
           receivers:
             - otlp
+            - span_metrics
           processors:
             - memory_limiter
             - filter/all-external-services
@@ -176,6 +204,18 @@ data:
             {{- if ne .Values.otelCollector.connectToExternalOtelCollector.endpoint "" }}
             - otlp_grpc/infra
             {{- end }}
+        # Its own pipeline rather than a second exporter on an existing one: the connector has to
+        # see spans before 'groupbytrace' buffers them, so that evictions under load cannot bias
+        # exactly the counts an operator consults under load. Not gated on 'exportTraces': a
+        # deployment that forwards metrics but not traces still receives the derived metrics.
+        traces/span-metrics:
+          receivers:
+            - otlp
+          processors:
+            - memory_limiter
+            - filter/all-external-services
+          exporters:
+            - span_metrics
         {{- end }}
         {{- if not .Values.otelCollector.disableIngestion }}
         traces/otel-event-filter:
