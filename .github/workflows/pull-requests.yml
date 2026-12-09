@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           helm template kubescore helm/charts/snow-white/ -f ".github/kubescore_values.yml" | \
-            docker run --rm -i zegl/kube-score:latest score \
+            docker run --rm -i zegl/kube-score:v1.20.0 score \
             --ignore-container-cpu-limit \
             --ignore-test pod-networkpolicy \
             -
@@ -113,9 +113,21 @@ jobs:
           # Each configuration is validated against the collector version that actually runs it.
           # The chart and the two compose stacks pin independently and currently disagree, so a
           # single hard-coded version here would validate something nobody deploys.
-          chart_tag="$(yq '.otelCollector.image.tag' helm/charts/snow-white/values.yaml)"
-          prod_image="$(yq '.services.otel-collector.image' docker-compose.yaml)"
-          dev_image="$(yq '.services.otel-collector.image' dev/docker-compose.yaml)"
+          #
+          # Only the tag is taken from those files, and only when it looks like a version. The
+          # image name is fixed here on purpose: every source below is writable by the pull
+          # request that triggers this job, and passing a name from one of them to 'docker run'
+          # would let a fork execute an image of its choosing on this runner.
+          collector_image() {
+            case "$1" in
+              *[!0-9.]* | '') echo "refusing collector tag '$1': expected a version" >&2; return 1 ;;
+            esac
+            echo "otel/opentelemetry-collector-contrib:$1"
+          }
+
+          chart_image="$(collector_image "$(yq '.otelCollector.image.tag' helm/charts/snow-white/values.yaml)")"
+          prod_image="$(collector_image "$(yq '.services.otel-collector.image | split(":") | .[1]' docker-compose.yaml)")"
+          dev_image="$(collector_image "$(yq '.services.otel-collector.image | split(":") | .[1]' dev/docker-compose.yaml)")"
 
           # The chart's configuration exists only once rendered. One rendering per set of values
           # that changes which pipelines exist, because that is where a template fault lands.
@@ -139,7 +151,7 @@ jobs:
               -f '.github/kubescore_values.yml' \
               -s templates/otel-collector-configmap.yaml ${shape#*:} |
               yq '.data."snow-white.config.yml"' >"$out/chart-${shape%%:*}.yaml"
-            echo "chart-${shape%%:*}.yaml otel/opentelemetry-collector-contrib:$chart_tag" >>"$out/manifest"
+            echo "chart-${shape%%:*}.yaml $chart_image" >>"$out/manifest"
           done
 
           cp otel-collector/config.yaml "$out/stack-prod.yaml"
