@@ -1,5 +1,9 @@
 {{- $name := include "snow-white.name" (dict "name" "otel-collector" "context" .) -}}
 {{- $labels := include "snow-white.labels" (dict "name" "otel-collector" "context" .) | nindent 0 -}}
+{{- $external := .Values.otelCollector.connectToExternalOtelCollector -}}
+{{- if and .Values.otelCollector.disableIngestion (not $external.exportLogs) (not $external.exportMetrics) (not $external.exportTraces) }}
+{{ fail "\n\n⚠ ERROR: 'otelCollector.disableIngestion' is 'true' and all of 'otelCollector.connectToExternalOtelCollector.exportLogs'/'exportMetrics'/'exportTraces' are 'false' — every pipeline in the collector config is conditional on one of those four values, so this combination renders an empty 'service::pipelines' and the collector refuses to start with 'service must have at least one pipeline'. Enable at least one export, or leave 'otelCollector.disableIngestion' at 'false' to keep the bundled ingestion pipelines. There is no value that skips the bundled collector itself." }}
+{{- end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:

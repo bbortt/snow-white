@@ -1135,6 +1135,58 @@ describe('OTEL Collector', () => {
       },
     );
 
+    describe('at least one pipeline', () => {
+      const allExportsOff = {
+        exportLogs: false,
+        exportMetrics: false,
+        exportTraces: false,
+      };
+
+      it('should refuse to render when ingestion and every export are off', async () => {
+        await expect(() =>
+          renderHelmChart({
+            chartPath: 'charts/snow-white',
+            values: {
+              otelCollector: {
+                disableIngestion: true,
+                connectToExternalOtelCollector: allExportsOff,
+              },
+            },
+          }),
+        ).rejects.toThrow(
+          "⚠ ERROR: 'otelCollector.disableIngestion' is 'true' and all of 'otelCollector.connectToExternalOtelCollector.exportLogs'/'exportMetrics'/'exportTraces' are 'false'",
+        );
+      });
+
+      it.each(['exportLogs', 'exportMetrics', 'exportTraces'])(
+        'should render a pipeline with ingestion off and only %s on',
+        async (enabledExport) => {
+          const snowWhiteConfig = extractConfigMapData(
+            (
+              await renderAndGetOtelCollectorConfig(
+                await renderHelmChart({
+                  chartPath: 'charts/snow-white',
+                  values: {
+                    otelCollector: {
+                      disableIngestion: true,
+                      connectToExternalOtelCollector: {
+                        ...allExportsOff,
+                        [enabledExport]: true,
+                      },
+                    },
+                  },
+                }),
+              )
+            ).data,
+          );
+
+          expect(
+            Object.keys(snowWhiteConfig.service.pipelines),
+          ).not.toHaveLength(0);
+        },
+      );
+    });
+
     describe('span metrics connector', () => {
       const renderAndGetConfig = async (connectToExternalOtelCollector?: any) =>
         extractConfigMapData(
