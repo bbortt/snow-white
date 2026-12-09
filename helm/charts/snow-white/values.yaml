@@ -520,6 +520,8 @@ otelCollector:
   # Use this to route telemetry to an externally operated backend instead of the bundled one.
   # Does NOT disable `influxdb2.enabled` automatically (Helm can't derive one subchart's enabled flag from another value) —
   # set that separately, or the InfluxDB StatefulSet deploys unused.
+  # Cannot be combined with all three `connectToExternalOtelCollector.export*` values set to `false`: that leaves the
+  # collector no pipeline at all and it refuses to start, so the chart refuses to render it.
   # @section -- OpenTelemetry Collector
   disableIngestion: false
   connectToExternalOtelCollector:
