@@ -1,6 +1,13 @@
 snowWhite:
+  # 'snowWhite.host' plus an enabled route, or 'snow-white.publicHost' fails the whole render.
+  # This used to read 'ingress.host', which is not a key the chart has.
+  #
+  # The value goes straight into 'Ingress.spec.rules[].host', so it has to be a bare DNS-1123
+  # hostname. It previously carried a path ('bbortt.github.io/snow-white'), which rendered an
+  # Ingress the API server would reject - invisible while nothing scored the render.
+  host: snow-white.example.com
   ingress:
-    host: bbortt.github.io/snow-white
+    enabled: true
   apiSyncJob:
     enabled: true
   apiIndexApi:
@@ -30,6 +37,10 @@ snowWhite:
 
 influxdb2:
   enabled: false
+  # Named rather than 'otelCollector.disableIngestion: true': the latter renders the ingestion
+  # objects away, and those are objects worth scoring.
+  adminUser:
+    existingSecret: my-influxdb-credentials
 kafka:
   enabled: false
 kafkaui:
