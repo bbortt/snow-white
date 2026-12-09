@@ -59,6 +59,17 @@ merely declined to forward metrics.
 Gating both together costs nothing, because a deployment that forwards no metrics has nowhere for
 the derived ones to go either.
 
+The same refusal-to-start applies one level up, and the chart holds the dual invariant: no
+rendering leaves `service::pipelines` empty.
+Every pipeline in the collector config is conditional on `otelCollector.disableIngestion` or on one
+of the three `connectToExternalOtelCollector.export*` values, so disabling ingestion while
+exporting nothing describes a collector with no work to do, and the collector exits with
+`service must have at least one pipeline` rather than starting idle.
+The chart refuses that combination at template time, because an operator reading a `fail` message
+naming the four values is in a better position than one reading a crash loop.
+There is no value that declines the bundled collector itself, so refusing is not merely the
+friendlier of two renderings — it is the only correct one.
+
 Three span sources are excluded, and the exclusion is the point of this spec:
 
 - The ingestion pipelines `traces/otel-event-filter` and `traces/snow-white`, which exist in both
@@ -126,6 +137,10 @@ wired to the metrics exporters.
 A second rendering with `exportMetrics` disabled asserts the connector and its pipeline are absent
 together, so no rendering leaves a connector without a consuming pipeline.
 A third rendering with the bundled ingestion disabled asserts the derivation is unaffected.
+A fourth rendering with the bundled ingestion disabled and all three exports disabled asserts the
+chart fails with a message naming those four values, and one rendering per export asserts that
+enabling any single one of them still yields a pipeline, so the refusal is not wider than the
+empty case it exists to catch.
 An integration check asserts a derived duration metric appears for a Snow-White span, and that no
 series exists for a service name outside Snow-White's own set.
 The development stack has no pull reader to scrape, so the check reads the derived metrics where it
