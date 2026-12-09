@@ -525,13 +525,14 @@ otelCollector:
   # @section -- OpenTelemetry Collector
   disableIngestion: false
   connectToExternalOtelCollector:
-    # -- Disable (infrastructure) metrics export entirely.
+    # -- Whether to export (infrastructure) logs. Set to `false` to stop exporting them entirely.
     # @section -- OpenTelemetry Collector
     exportLogs: true
-    # -- Disable (infrastructure) metrics export entirely.
+    # -- Whether to export (infrastructure) metrics. Set to `false` to stop exporting them entirely.
     # @section -- OpenTelemetry Collector
     exportMetrics: true
-    # -- Disable (infrastructure) traces export entirely. Snow-White internal tracing is still functional.
+    # -- Whether to export (infrastructure) traces. Set to `false` to stop exporting them entirely.
+    # Snow-White internal tracing is still functional.
     # @section -- OpenTelemetry Collector
     exportTraces: true
     # -- Configure this endpoint to expose Snow-White internal telemetry data to external OTel collector for monitoring.
