@@ -13,13 +13,18 @@ Operational telemetry sufficient to diagnose ingestion, correlation, and analysi
 Snow-White exposes its own operational telemetry — logs, metrics, traces of its internal
 processing — covering spec ingestion, telemetry correlation, and analysis, so an operator can
 diagnose a stuck or incorrect run without reading source code.
-Metrics today are limited to the JVM and system metrics the OpenTelemetry Java agent's
-auto-instrumentation provides by default.
-The domain metrics this quality needs are specified rather than emitted: durations derived in the
-collector from Snow-White's own spans, and counts and gauges instrumented in application code where
-no span can carry them
+The domain metrics this quality needs come from two mechanisms and no third: durations derived in
+the collector from Snow-White's own spans, and counts and gauges instrumented in application code
+where no span can carry them
 ([ARCH-026](ARCH-026-durations-derived-from-spans-counts-instrumented.md)).
-They arrive when those specs do; until then this paragraph keeps its "today".
+Both now emit, beside the JVM and system metrics the OpenTelemetry Java agent's
+auto-instrumentation provides by default: the derivation renders in the chart's collector and in
+the dev stack ([ARCH-027](ARCH-027-connector-reads-only-snow-whites-own-spans.md)), and the sync
+cycle's counts are instrumented ([SW-057](SW-057-sync-cycle-counts-by-load-status.md)).
+The report-coordinator half is still specified rather than emitted — the fan-out backlog and the
+end-to-end duration ([SW-058](SW-058-fan-out-backlog-measured-by-age.md),
+[SW-059](SW-059-end-to-end-duration-from-the-triggering-instant.md)) — because that module
+registers no meter yet.
 Logs and traces already cover the internal processing stages.
 
 **Rationale**
@@ -65,3 +70,11 @@ For metrics specifically, that diagnosis is what the verifications of
   The Relations section is deliberately untouched: the nine new specs realize this one and name it
   themselves, which is the direction relations run in this corpus, and listing them here would
   invert it for one spec alone.
+
+- **2026-12-10** — Dropped the "today" the entry above kept.
+  That paragraph deferred the claim of emission to the increment that promotes the metric specs,
+  and this is that increment for the derivation and the first instrumented counter: both
+  mechanisms now emit, so stating their absence as current fact had become wrong.
+  The report-coordinator meters are named as the part that is still specified only, which keeps
+  the paragraph a statement about scope rather than about intent.
+  Nothing about the quality this spec requires changed.
