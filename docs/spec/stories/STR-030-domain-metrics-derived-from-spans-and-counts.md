@@ -6,7 +6,7 @@
 Snow-White emits domain metrics, deriving durations from its own spans and counting what spans
 cannot
 
-**Status**: planned
+**Status**: active
 
 **Business Value**
 An operator can put Snow-White's own behaviour on a dashboard and alert on a threshold.

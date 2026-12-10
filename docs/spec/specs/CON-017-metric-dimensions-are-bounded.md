@@ -7,7 +7,7 @@ Every metric dimension is drawn from a bounded set; API identity never becomes o
 
 **Lens**: CON
 
-**Status**: planned
+**Status**: active
 
 **Description**
 A Snow-White metric carries only dimensions whose value domain is fixed by the code rather than by
@@ -85,3 +85,10 @@ A review confirms the forbidden identifiers do not appear as tag keys or as conn
   spans rather than moving onto metrics
 - [NF-006](NF-006-bounded-telemetry-fetch-footprint.md) — the sibling bounding decision on the
   ingestion side
+
+## Changes
+
+- **2026-12-10** — Set `active`.
+  Both halves of the invariant now have something to bind: the rendered `span_metrics` connector
+  promotes exactly one span attribute to a dimension, and `api-sync-job`'s meters are the first
+  code-instrumented ones. No wording changed.

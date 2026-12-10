@@ -8,7 +8,7 @@ estimate
 
 **Lens**: CON
 
-**Status**: planned
+**Status**: active
 
 **Description**
 No Snow-White deployment configures a head sampler for Snow-White's own services.
@@ -73,3 +73,9 @@ so it is visible to whoever would change sampling.
   is ever abandoned
 - [NF-008](NF-008-tempo-search-returns-every-matched-span-per-trace.md) — the sibling
   completeness requirement on the query side
+
+## Changes
+
+- **2026-12-10** — Set `active`.
+  The derivation the invariant protects now exists, and the rendered chart is asserted to set no
+  head sampler on any Snow-White workload. No wording changed.

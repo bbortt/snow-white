@@ -8,7 +8,7 @@ distinguishable from a failing gate
 
 **Lens**: SW
 
-**Status**: planned
+**Status**: active
 
 **Description**
 Each coverage calculation sets the bounded `snow.white.outcome` attribute on the span of
@@ -120,3 +120,9 @@ calculation that completed with criteria below threshold.
   answering rather than stalling
 - [CON-002](CON-002-tolerate-dependency-outages.md) — the outage tolerance that makes a degraded
   dependency look like ordinary operation
+
+## Changes
+
+- **2026-12-10** — Set `active`.
+  `OpenApiCoverageCalculationProcessor` sets the outcome attribute on the calculation span, and the
+  connector promotes it as its one dimension, so the behaviour is in service. No wording changed.

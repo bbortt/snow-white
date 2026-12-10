@@ -8,7 +8,7 @@ trace export
 
 **Lens**: ARCH
 
-**Status**: planned
+**Status**: active
 
 **Description**
 Both collector configurations — the development stack's `dev/otel-collector/config.yaml` and the
@@ -169,3 +169,10 @@ which is not a failure.
   spec keeps the connector away from
 - [SW-055](SW-055-coverage-phases-are-the-span-boundary.md) — the spans whose durations
   this pipeline turns into metrics
+
+## Changes
+
+- **2026-12-10** — Set `active`.
+  The connector this spec constrains now renders in the Helm chart's collector configmap, taking
+  `filter/all-external-services` as its only span source, so the decision is in service rather
+  than pending. No wording changed.
