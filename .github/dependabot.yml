@@ -16,8 +16,9 @@ updates:
   # naming a member directory here makes Dependabot run pnpm inside that member - which pnpm
   # refuses the moment the update reaches the shared lockfile: "Updating workspaces from inside a
   # workspace subdirectory is not supported." That is not a per-directory problem to work around
-  # but the reason 'vitest' and '@vitest/coverage-v8' were never bumped: both are declared in
-  # 'helm' and in 'microservices/api-sync-job', so either member's update is a workspace update.
+  # but the reason 'vitest' and '@vitest/coverage-v8' were never bumped: 'vitest' is declared in
+  # 'helm' and in 'microservices/api-sync-job', and '@vitest/coverage-v8' is pinned to it in
+  # 'helm', so moving either is a workspace update whichever member it is launched from.
   # The root entry updates every member's manifest, in one pull request.
   - package-ecosystem: 'npm'
     directory: '/'
@@ -38,7 +39,26 @@ updates:
       # the same workspace as the webapp. 'npm-run-all2' and 'wait-on' are also webapp and root
       # dependencies; grouping them here runs the application tests for bumps that only reach the
       # webapp, which is the safe direction.
+      #
+      # This list is the gate: a dependency an apptest module adds later lands in the catch-all
+      # below and its bump runs no application test. Add it here when you add it to one of
+      # 'microservices/{api-index-api,api-sync-job,openapi-coverage-stream,quality-gate-api,
+      # report-coordinator-api}/package.json'.
       apptest-dependencies:
+        patterns:
+          - '@vitest/*'
+          - 'execa'
+          - 'npm-run-all2'
+          - 'vitest'
+          - 'wait-on'
+          - 'wiremock-captain'
+      # A group covers version updates only, so without this twin a security bump of one of the
+      # same dependencies would arrive ungrouped - no group name in the title, and no
+      # 'include:apptests' label either, since that label left with the per-directory entry. The
+      # name keeps the substring 'build.yml' matches on. The pattern list is repeated rather than
+      # shared through a YAML anchor, which this file has never relied on - keep the two in step.
+      apptest-dependencies-security:
+        applies-to: 'security-updates'
         patterns:
           - '@vitest/*'
           - 'execa'
