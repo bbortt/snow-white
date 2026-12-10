@@ -17,9 +17,10 @@ Shipping the board makes the promise concrete, and makes the metric names a publ
 rather than an internal detail.
 
 The suite that renders it is worth more than the board.
-Every metric in that increment is verified where it is produced — a connector configuration that
-validates, meters a `MeterRegistry` confirms are registered — and nothing anywhere asserts that a
-series reaches a backend and answers a query.
+Every metric in that increment is verified where it is produced: a collector configuration that
+validates, and meters a `MeterRegistry` confirms are registered and move.
+Nothing anywhere asserts that a series leaves the process, survives the collector, and answers a
+query.
 A board that renders after a real calculation is the only check that crosses the whole path at
 once: span, collector, derivation, backend, query.
 It is also the only regression test for a renamed metric, which is the breakage this feature is
@@ -55,9 +56,9 @@ Those three configurations share component names rather than contents, which is 
 closed deliberately rather than by copying one into another.
 
 Nor can a code-instrumented meter stand in for them there.
-The root `docker-compose.yaml` runs six services, and `api-sync-job` is not among them, so
-`SW-057`'s cycle counts — the one instrumented metric that exists — have no producer in that
-stack at all.
+The root `docker-compose.yaml` defines ten services, six of them Snow-White's own, and
+`api-sync-job` is not one of them — so `SW-057`'s cycle counts, the only instrumented metric that
+exists, have no producer in that stack at all.
 Even with one, arrival would not be given: the agent's Micrometer bridge reads
 `Metrics.globalRegistry` only when a deployment asks it to.
 
@@ -87,24 +88,30 @@ Every panel names a metric some spec already fixes.
 A panel with no spec'd source is a defect in the board, not a gap in the corpus: this story adds no
 metric and renames none.
 
-The check runs as a step after the calculation and before the stack goes away, which in a GitHub
-job means after `calculate` with no teardown step of its own to precede — the stack dies with the
-runner.
+The check runs as a step after the calculation and before the stack goes away.
+There is no teardown step to precede — the stack dies with the runner — so the position is after
+`calculate` and beside the four `if: failure()` artifact steps that already follow it.
+Unlike those, it carries `if: ${{ !cancelled() }}`: a board showing where the pipeline stopped is
+worth more on a red run than on a green one, and `failure()` would skip it on the green ones it
+also has to guard.
 It drives the existing Playwright, opens the board, asserts each panel resolved to data, and
-uploads the screenshot as an artifact.
-It runs even when the calculation failed, because a board showing where the pipeline stopped is
-worth more on a red run than on a green one.
+uploads the screenshot as an artifact named per matrix leg — the suite expands to twelve legs on
+the weekly schedule, and the upload action rejects a duplicate name.
 
-Two decisions this story has to take rather than discover.
-The first is how the end-to-end collector gains a derivation, since nothing else in that stack
-produces a domain metric: the connector is configured there as it is in the dev stack and the
-chart, which is a fourth place that configuration lives and has to stay in step, or the job stops
-using the replay configuration.
-Adding `api-sync-job` to that compose file to get an instrumented meter instead is the larger
-change and buys one counter.
-The second is how the check waits: a derived histogram's first scrapes are legitimately empty, so
-the step polls for the series with a timeout rather than sleeping, or the job gains a flake nobody
-can reproduce locally.
+Every panel on the board is asserted, which decides what the end-to-end stack has to contain.
+A board whose panels are only partly checked degrades into the thing it replaced: a picture
+somebody looks at, with no statement about which parts of it mean anything.
+So the stack gains both producers rather than the board losing panels.
+The collector there derives span metrics, as the dev stack's and the chart's already do — a fourth
+copy of that configuration, which is the cost, and the alternative of not using the replay
+configuration at all is the larger change.
+And `api-sync-job` joins that compose file, because it is the only producer of the instrumented
+half and the Micrometer bridge it depends on is off unless a deployment asks for it, which is
+precisely the failure no unit test sees.
+
+One decision this story has to take rather than discover: how the check waits.
+A derived histogram's first scrapes are legitimately empty, so the step polls for the series with a
+timeout rather than sleeping, or the job gains a flake nobody can reproduce locally.
 
 **Acceptance Criteria**
 
@@ -115,12 +122,15 @@ can reproduce locally.
 - The board carries no panel for a metric nothing emits yet: a panel for the report-coordinator
   meters arrives with those specs, so an operator never meets a board that greets them with "No
   data" by design.
-- The end-to-end job fails when the board does not load, or when any panel the end-to-end stack
-  has a producer for reports no data after a calculation that succeeded.
-  Which panels those are is named in the check, not inferred at runtime, so a panel that stops
-  being populated fails rather than being skipped.
+- The end-to-end stack produces every metric the board shows, which means that collector derives
+  span metrics and `api-sync-job` runs there.
+- The end-to-end job fails when the board does not load, or when any panel on it reports no data
+  after a calculation that succeeded.
+  There is no list of panels the check skips: a panel it cannot assert is a panel the board must
+  not carry.
 - A screenshot of the board is uploaded as an artifact on every end-to-end run, including a run
-  whose calculation failed.
+  whose calculation failed, under a name carrying the matrix leg so twelve weekly legs do not
+  collide on one artifact name.
 - The check introduces no second browser automation tool: it runs on the Playwright already
   configured in this repository.
 - Two consecutive runs of the job reach the same verdict, with the wait for a first non-empty
