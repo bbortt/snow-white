@@ -182,6 +182,7 @@ jobs:
       (
         github.event_name == 'schedule' ||
         contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
+        contains(github.event.pull_request.title, 'apptest-dependencies') ||
         contains(github.event.pull_request.title, 'citrus.version') ||
         contains(github.event.pull_request.title, 'rest-assured') ||
         contains(github.event.pull_request.title, 'spring-boot') ||
@@ -329,6 +330,7 @@ jobs:
       (
         github.event_name == 'schedule' ||
         contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
+        contains(github.event.pull_request.title, 'apptest-dependencies') ||
         contains(github.event.pull_request.title, 'citrus.version') ||
         contains(github.event.pull_request.title, 'native-maven-plugin') ||
         contains(github.event.pull_request.title, 'rest-assured') ||

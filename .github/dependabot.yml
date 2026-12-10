@@ -11,11 +11,16 @@ updates:
     labels:
       - 'severity:medium'
       - 'status:ready-for-review'
+  # One entry for the whole pnpm workspace. 'pnpm-workspace.yaml' claims 'helm' and
+  # 'microservices/*', and every member resolves against the single root 'pnpm-lock.yaml', so
+  # naming a member directory here makes Dependabot run pnpm inside that member - which pnpm
+  # refuses the moment the update reaches the shared lockfile: "Updating workspaces from inside a
+  # workspace subdirectory is not supported." That is not a per-directory problem to work around
+  # but the reason 'vitest' and '@vitest/coverage-v8' were never bumped: both are declared in
+  # 'helm' and in 'microservices/api-sync-job', so either member's update is a workspace update.
+  # The root entry updates every member's manifest, in one pull request.
   - package-ecosystem: 'npm'
-    directories:
-      - '/'
-      - '/helm'
-      - '/microservices/api-gateway/'
+    directory: '/'
     schedule:
       interval: 'daily'
     cooldown:
@@ -26,6 +31,22 @@ updates:
       - 'severity:low'
       - 'status:ready-for-review'
     groups:
+      # The dependencies the Citrus application tests reach through, kept in their own group so the
+      # group name lands in the pull request title and 'build.yml' can force the application tests
+      # from it. A single workspace entry cannot carry the directory-scoped 'include:apptests'
+      # label this replaces, because labels are per entry and the apptest modules are members of
+      # the same workspace as the webapp. 'npm-run-all2' and 'wait-on' are also webapp and root
+      # dependencies; grouping them here runs the application tests for bumps that only reach the
+      # webapp, which is the safe direction.
+      apptest-dependencies:
+        patterns:
+          - '@vitest/*'
+          - 'execa'
+          - 'npm-run-all2'
+          - 'vitest'
+          - 'wait-on'
+          - 'wiremock-captain'
+      # everything else as one pull request: one CI board instead of fifteen
       workspace-dependencies:
         patterns:
           - '*'
@@ -54,26 +75,6 @@ updates:
     labels:
       - 'severity:low'
       - 'status:ready-for-review'
-  - package-ecosystem: 'npm'
-    directories:
-      - '/microservices/api-index-api/'
-      - '/microservices/api-sync-job/'
-      - '/microservices/quality-gate-api'
-      - '/microservices/report-coordinator-api'
-    schedule:
-      interval: 'weekly'
-    cooldown:
-      default-days: 7
-    assignees:
-      - bbortt
-    labels:
-      - 'include:apptests'
-      - 'severity:low'
-      - 'status:ready-for-review'
-    groups:
-      apptest-dependencies:
-        patterns:
-          - '*'
   - package-ecosystem: 'bun'
     directory: '/toolkit/cli/'
     schedule:
