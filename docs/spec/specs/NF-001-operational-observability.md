@@ -17,10 +17,13 @@ The domain metrics this quality needs come from two mechanisms and no third: dur
 the collector from Snow-White's own spans, and counts and gauges instrumented in application code
 where no span can carry them
 ([ARCH-026](ARCH-026-durations-derived-from-spans-counts-instrumented.md)).
-Both now emit, beside the JVM and system metrics the OpenTelemetry Java agent's
-auto-instrumentation provides by default: the derivation renders in the chart's collector and in
-the dev stack ([ARCH-027](ARCH-027-connector-reads-only-snow-whites-own-spans.md)), and the sync
-cycle's counts are instrumented ([SW-057](SW-057-sync-cycle-counts-by-load-status.md)).
+Both are built, and emit wherever a deployment runs them, beside the JVM and system metrics the
+OpenTelemetry Java agent's auto-instrumentation provides by default: the derivation is configured
+in the chart's collector and in the dev stack
+([ARCH-027](ARCH-027-connector-reads-only-snow-whites-own-spans.md)), and the sync cycle's counts
+are instrumented ([SW-057](SW-057-sync-cycle-counts-by-load-status.md)).
+A deployment whose collector derives nothing and runs no sync job sees neither, which is a
+property of that deployment rather than of this quality.
 The report-coordinator half is still specified rather than emitted — the fan-out backlog and the
 end-to-end duration ([SW-058](SW-058-fan-out-backlog-measured-by-age.md),
 [SW-059](SW-059-end-to-end-duration-from-the-triggering-instant.md)) — because that module
