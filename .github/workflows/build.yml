@@ -71,19 +71,17 @@ jobs:
     needs: detect-open-pr
     # detect-open-pr only runs for branch pushes, so a skipped dependency must not skip this job -
     # but a cancelled run must still stop it, hence '!cancelled()' rather than 'always()'.
+    #
+    # No label clause here, unlike the optional jobs below: the two clauses above it are only false
+    # on a push event, and a push payload carries no 'pull_request' object - every
+    # 'github.event.pull_request.*' read on this gate is null. The deferral is the point, besides:
+    # the pull-request run is what builds while a pull request is open.
     if: >-
       !cancelled() &&
       (
         github.ref == 'refs/heads/main' ||
         github.event_name != 'push' ||
-        needs.detect-open-pr.outputs.has_open_pr != 'true' ||
-        contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
-        contains(github.event.pull_request.title, 'citrus.version') ||
-        contains(github.event.pull_request.title, 'native-maven-plugin') ||
-        contains(github.event.pull_request.title, 'rest-assured') ||
-        contains(github.event.pull_request.title, 'spring-boot') ||
-        contains(github.event.pull_request.title, 'springdoc') ||
-        contains(github.event.pull_request.title, 'swagger')
+        needs.detect-open-pr.outputs.has_open_pr != 'true'
       )
     permissions:
       contents: read
@@ -177,17 +175,17 @@ jobs:
           key: ${{ steps.maven.outputs.cache-primary-key }}
   app-tests:
     name: Application Tests
+    # The one title match left, and the only gate npm's apptest dependencies can have: Dependabot
+    # labels per ecosystem entry, not per group, and since #2557 the apptest modules share the root
+    # pnpm workspace entry with the webapp - a blanket 'include:apptests' there would label every
+    # workspace bump. The group names ('apptest-dependencies', 'apptest-dependencies-security') are
+    # chosen to match here.
     if: >-
       !cancelled() &&
       (
         github.event_name == 'schedule' ||
         contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
-        contains(github.event.pull_request.title, 'apptest-dependencies') ||
-        contains(github.event.pull_request.title, 'citrus.version') ||
-        contains(github.event.pull_request.title, 'rest-assured') ||
-        contains(github.event.pull_request.title, 'spring-boot') ||
-        contains(github.event.pull_request.title, 'springdoc') ||
-        contains(github.event.pull_request.title, 'swagger')
+        contains(github.event.pull_request.title, 'apptest-dependencies')
       )
     runs-on: ubuntu-24.04
     needs: ci
@@ -325,18 +323,17 @@ jobs:
           retention-days: 7
   native-tests:
     name: Native Application Tests
+    # The one title match left, and the only gate npm's apptest dependencies can have: Dependabot
+    # labels per ecosystem entry, not per group, and since #2557 the apptest modules share the root
+    # pnpm workspace entry with the webapp - a blanket 'include:apptests' there would label every
+    # workspace bump. The group names ('apptest-dependencies', 'apptest-dependencies-security') are
+    # chosen to match here.
     if: >-
       !cancelled() &&
       (
         github.event_name == 'schedule' ||
         contains(github.event.pull_request.labels.*.name, 'include:apptests') ||
-        contains(github.event.pull_request.title, 'apptest-dependencies') ||
-        contains(github.event.pull_request.title, 'citrus.version') ||
-        contains(github.event.pull_request.title, 'native-maven-plugin') ||
-        contains(github.event.pull_request.title, 'rest-assured') ||
-        contains(github.event.pull_request.title, 'spring-boot') ||
-        contains(github.event.pull_request.title, 'springdoc') ||
-        contains(github.event.pull_request.title, 'swagger')
+        contains(github.event.pull_request.title, 'apptest-dependencies')
       )
     runs-on: ubuntu-24.04
     needs: ci
