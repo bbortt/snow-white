@@ -123,15 +123,17 @@ updates:
     assignees:
       - bbortt
     labels:
-      # a grouped pull request is titled after the group, so the title matches in build.yml
-      # ('citrus.version', 'native-maven-plugin', 'rest-assured', 'spring-boot', 'springdoc',
-      # 'swagger') cannot see what is inside it; the label is what still forces the application
-      # tests.
-      # 'rest-assured' is gated because the apptests reach through it: a 6.3.0 -> 7.0.0 major
-      # dropped its Apache HttpClient 4 transitive and with it every 'org.apache.http' import.
-      # 'springdoc' and 'swagger' are gated because a springdoc *patch* release can move
-      # swagger-core across a Jackson major (3.2.0 -> 3.2.1 went 2.2.55 -> 3.0.0), and Citrus 5.x's
-      # swagger-parser is Jackson 2 only - it has no 3.x release. Only the apptests see this.
+      # Every Maven bump forces the application tests, and this label is the whole mechanism for
+      # this ecosystem - build.yml reads nothing else here. A grouped pull request is titled after
+      # the group, so a gate matching on dependency names in the title cannot see what is inside
+      # it; labels are set at creation time, group or not, so they arrive in the 'opened' payload
+      # the gates read. The npm entry cannot do this - see the note on 'apptest-dependencies'
+      # there - which is why that one group name is still matched in the title.
+      # Why the blanket label rather than a per-dependency list: the apptests reach through
+      # dependencies in ways javac does not see. rest-assured 6.3.0 -> 7.0.0 dropped its Apache
+      # HttpClient 4 transitive and with it every 'org.apache.http' import. A springdoc *patch*
+      # release can move swagger-core across a Jackson major (3.2.0 -> 3.2.1 went 2.2.55 ->
+      # 3.0.0), and Citrus 5.x's swagger-parser is Jackson 2 only - it has no 3.x release.
       - 'include:apptests'
       - 'severity:low'
       - 'status:ready-for-review'
