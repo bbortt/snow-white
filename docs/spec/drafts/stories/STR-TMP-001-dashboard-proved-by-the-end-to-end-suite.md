@@ -22,8 +22,9 @@ validates, meters a `MeterRegistry` confirms are registered — and nothing anyw
 series reaches a backend and answers a query.
 A board that renders after a real calculation is the only check that crosses the whole path at
 once: span, collector, derivation, backend, query.
-It is also the cheapest regression test for a renamed metric, which is the breakage this feature
-is most exposed to and the one no unit test can see.
+It is also the only regression test for a renamed metric, which is the breakage this feature is
+most exposed to and the one no unit test can see — though it catches the rename on the weekly run
+rather than on the pull request, for the reason the next section gives.
 
 **Problem / Context**
 The end-to-end job already does the expensive part.
@@ -34,15 +35,31 @@ It asserts the calculation's own verdict and nothing about telemetry, although t
 started contains a complete telemetry backend: `grafana/otel-lgtm` is a service in that compose
 file, and the collector forwards traces, metrics and logs to it.
 
+That job runs on the weekly schedule or on an `include:e2e` label, and a label applied by the
+`labeler` job cannot start it — a run created by `GITHUB_TOKEN` raises no workflow event, as the
+note at the top of `pull-requests.yml` records.
+So a path filter cannot make this check guard the pull request that renames a metric, and the
+guard is the weekly run plus whoever labels deliberately.
+Treating that as the design rather than as a defect is what keeps the check off the critical path
+of every pull request, which is why the job is gated in the first place.
+
 Three gaps sit between that job and a rendered board.
 
-The e2e stack derives no span metrics.
-The `span_metrics` connector exists only in the Helm chart's collector configmap; the root
-`otel-collector/config.yaml` is the replay configuration and carries no connector at all.
-So the `snow.white.span.*` series a duration panel would query are absent from exactly the stack
-the suite runs, and the two configurations are deliberately not copies of each other.
-Whether the code-instrumented meters arrive is a second, separate question: the agent's Micrometer
-bridge reads `Metrics.globalRegistry` only when a deployment asks it to.
+The end-to-end stack derives no span metrics, and it is the only stack that does not.
+The `span_metrics` connector renders in the Helm chart's collector configmap and is configured in
+`dev/otel-collector/config.yaml`; the root `otel-collector/config.yaml` the end-to-end job mounts
+is the replay configuration and carries no connector at all.
+So the `snow.white.span.*` series a duration panel queries are absent from exactly the stack the
+suite runs.
+Those three configurations share component names rather than contents, which is why the gap is
+closed deliberately rather than by copying one into another.
+
+Nor can a code-instrumented meter stand in for them there.
+The root `docker-compose.yaml` runs six services, and `api-sync-job` is not among them, so
+`SW-057`'s cycle counts — the one instrumented metric that exists — have no producer in that
+stack at all.
+Even with one, arrival would not be given: the agent's Micrometer bridge reads
+`Metrics.globalRegistry` only when a deployment asks it to.
 
 The e2e stack's Grafana is also unreachable and empty.
 It joins the `internal` network only, publishes no port, and mounts no dashboards.
@@ -79,12 +96,15 @@ It runs even when the calculation failed, because a board showing where the pipe
 worth more on a red run than on a green one.
 
 Two decisions this story has to take rather than discover.
-Whether the end-to-end collector gains the chart's connector — which makes the suite exercise the
-derivation a customer gets, at the cost of a second place that configuration lives — or whether the
-asserted half of the board is limited to the code-instrumented meters.
-And how the check waits: a derived histogram's first scrapes are legitimately empty, so the step
-polls for the series with a timeout rather than sleeping, or the job gains a flake nobody can
-reproduce locally.
+The first is how the end-to-end collector gains a derivation, since nothing else in that stack
+produces a domain metric: the connector is configured there as it is in the dev stack and the
+chart, which is a fourth place that configuration lives and has to stay in step, or the job stops
+using the replay configuration.
+Adding `api-sync-job` to that compose file to get an instrumented meter instead is the larger
+change and buys one counter.
+The second is how the check waits: a derived histogram's first scrapes are legitimately empty, so
+the step polls for the series with a timeout rather than sleeping, or the job gains a flake nobody
+can reproduce locally.
 
 **Acceptance Criteria**
 
@@ -92,8 +112,13 @@ reproduce locally.
   stack and the end-to-end stack from that one file.
 - Every panel queries a metric fixed by a spec, and the review confirms each panel's query against
   that spec's name and dimensions.
-- The end-to-end job fails when the board does not load, or when a panel reports no data after a
-  calculation that succeeded.
+- The board carries no panel for a metric nothing emits yet: a panel for the report-coordinator
+  meters arrives with those specs, so an operator never meets a board that greets them with "No
+  data" by design.
+- The end-to-end job fails when the board does not load, or when any panel the end-to-end stack
+  has a producer for reports no data after a calculation that succeeded.
+  Which panels those are is named in the check, not inferred at runtime, so a panel that stops
+  being populated fails rather than being skipped.
 - A screenshot of the board is uploaded as an artifact on every end-to-end run, including a run
   whose calculation failed.
 - The check introduces no second browser automation tool: it runs on the Playwright already
