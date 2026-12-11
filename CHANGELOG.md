@@ -1,5 +1,36 @@
 # Changelog
 
+## [2.8.0](https://github.com/bbortt/snow-white/compare/v2.7.0...v2.8.0) (2026-12-11)
+
+
+### Features
+
+* **api-sync-job:** count a sync cycle's specifications by load status ([42ded6e](https://github.com/bbortt/snow-white/commit/42ded6e829a6523858e8181dc6a012b77d1eb171))
+* **helm:** derive span metrics from Snow-White's own spans ([940c459](https://github.com/bbortt/snow-white/commit/940c459cb3810b1460952158cb81907c3b53a6b5))
+* **openapi-coverage-stream:** bill the specification walk to the fetch phase ([5c25f11](https://github.com/bbortt/snow-white/commit/5c25f11ca9e491119508a4051857e272f91740dc))
+* **openapi-coverage-stream:** make the telemetry query a span boundary ([81b53cf](https://github.com/bbortt/snow-white/commit/81b53cf9fd1c51697eff4ef5e9e4086826e79aa7))
+
+
+### Bug Fixes
+
+* **api-gateway:** add rest-assured's JSON path engine ([d17e71b](https://github.com/bbortt/snow-white/commit/d17e71ba922a84c7ff07a93ef2a8a1786509ee2e))
+* **api-gateway:** take header constants from Spring, not HttpClient 4 ([a34e35a](https://github.com/bbortt/snow-white/commit/a34e35a54da1a080bae90cd47b21cabf5b1eadc2))
+* **api-sync-job:** keep the global meter registry out of Spring's destroy path ([de8cfb0](https://github.com/bbortt/snow-white/commit/de8cfb0c559d406398a7a1b7d7f9ee010859d8f3))
+* **deps:** manage awaitility once, in the root pom ([547a248](https://github.com/bbortt/snow-white/commit/547a248b83a896c59e92e577212c556c6e19afb9))
+* **helm:** refuse to render a collector with no pipeline ([7af9e51](https://github.com/bbortt/snow-white/commit/7af9e517fb306a9f509247a94813499e3eddcdc6))
+
+
+### Documentation
+
+* assert every panel, and name the artifact and condition it needs ([1a2105d](https://github.com/bbortt/snow-white/commit/1a2105dd774433512af0a9ce896899eeec0f7a0b))
+* **deps:** name the other springdoc pin at each one ([84ad298](https://github.com/bbortt/snow-white/commit/84ad298635a0e67fd10e56c104df81fe5ad97724))
+* draft the dashboard proved by the end-to-end suite ([3b247f5](https://github.com/bbortt/snow-white/commit/3b247f57ae26dd57fae3893ae186a934bdbf4d1d))
+* **helm:** describe the export flags as the booleans they are ([ab36105](https://github.com/bbortt/snow-white/commit/ab36105f5cb36caad97be981a220e1cf0dc991b3))
+* **helm:** note the pipeline constraint on disableIngestion ([3f6d2bf](https://github.com/bbortt/snow-white/commit/3f6d2bff6c8bf22ae6b6936be7e88868d2764f95))
+* **NF-001:** state that both metric mechanisms emit ([2865b79](https://github.com/bbortt/snow-white/commit/2865b793b0c77ec7b65a2eaa299e78ba8b879ff1))
+* state the pin rationale correctly ([0ad3a3f](https://github.com/bbortt/snow-white/commit/0ad3a3fad6883eabbef96ee3dd3c1836c77a426d))
+* **STR-030:** set the shipped telemetry specs active ([72ff295](https://github.com/bbortt/snow-white/commit/72ff295f8d859a6735cc9108927e6277a81f9ff9))
+
 ## [2.7.0](https://github.com/bbortt/snow-white/compare/v2.6.3...v2.7.0) (2026-11-28)
 
 ### Features
