@@ -268,6 +268,21 @@
           <version>${maven-failsafe-plugin.version}</version>
         </plugin>
 
+        <!--
+          Pinned for the cache warm-up in 'build.yml', not because a module configures it. The
+          apptest legs run 'install', the only job that saves the shared repository runs 'verify',
+          and 'verify' never binds 'install:install' - so that plugin was a cold Central fetch on
+          every apptest leg of every run. The warm-up resolves it through the 'install:' prefix,
+          which takes its version from here; unpinned, prefix resolution takes the newest release
+          instead, and the day that stops matching the version 'install' actually binds, the
+          warm-up silently warms the wrong artifact and nothing says so.
+        -->
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-jar-plugin</artifactId>
