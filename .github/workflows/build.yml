@@ -153,24 +153,26 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.organization=bbortt-github \
             -Dsonar.projectKey=bbortt_snow-white
-      # Resolves one plugin this job's own lifecycle never touches. The apptest legs run 'install'
-      # - they have to, because the image build is a second Maven invocation that resolves the
-      # sibling jars out of '~/.m2' rather than the reactor - while this, the only saver, runs
-      # 'verify', and 'verify' never binds 'install:install'. So 'maven-install-plugin' could not
-      # reach the shared repository, and roughly ten apptest jobs per run each fetched it cold from
-      # Central and died on a single 429 thirty seconds in, before any test ran.
+      # Resolves the two plugins this job's own lifecycle never touches. The apptest legs run
+      # 'install' - they have to, because the image build is a second Maven invocation that
+      # resolves the sibling jars out of '~/.m2' rather than the reactor - and 'deploy.yml' runs
+      # 'deploy', while this, the only saver, runs 'verify', which binds neither. So neither plugin
+      # could reach the shared repository: roughly ten apptest jobs per run each fetched
+      # 'maven-install-plugin' cold from Central and died on a single 429 thirty seconds in, before
+      # any test ran, and 'maven-deploy-plugin' is the same refused request standing in front of a
+      # release.
       #
-      # 'install:help' and not '-N install': the root pom binds enforcer, license, antrun, jacoco
-      # and frontend outside 'pluginManagement', so the lifecycle would do real work here. A bare
-      # prefix invocation resolves the plugin, prints its help and builds nothing, which also keeps
-      # the promise in 'setup-maven' that no reactor snapshot reaches this cache. Version comes
-      # from the root pom's 'pluginManagement' - see the note on the pin there.
+      # Prefix invocations and not '-N install': the root pom binds enforcer, license, antrun,
+      # jacoco and frontend outside 'pluginManagement', so the lifecycle would do real work here. A
+      # bare prefix resolves the plugin, prints its help and builds nothing, which also keeps the
+      # promise in 'setup-maven' that no reactor snapshot reaches this cache. Versions come from
+      # the root pom's 'pluginManagement' - see the note on the pins there, which is load-bearing.
       #
       # Gated like the save below, because on every other leg this is the cold fetch it exists to
       # prevent: a 429 here would fail the job instead of a later one.
       - name: Warm Up Maven Repository
         if: github.ref == 'refs/heads/main' && matrix.java == 25
-        run: ./mvnw -B -N install:help -Ddetail=false
+        run: ./mvnw -B -N install:help deploy:help -Ddetail=false
       # The only saver in the repository, and last in the job so a green build's cache carries
       # Sonar's plugin jars as well. A save from a pull request lands in that request's cache
       # scope, which no other run can read - twenty-eight of those are what pushed this repository

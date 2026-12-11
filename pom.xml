@@ -269,14 +269,23 @@
         </plugin>
 
         <!--
-          Pinned for the cache warm-up in 'build.yml', not because a module configures it. The
-          apptest legs run 'install', the only job that saves the shared repository runs 'verify',
-          and 'verify' never binds 'install:install' - so that plugin was a cold Central fetch on
-          every apptest leg of every run. The warm-up resolves it through the 'install:' prefix,
-          which takes its version from here; unpinned, prefix resolution takes the newest release
-          instead, and the day that stops matching the version 'install' actually binds, the
-          warm-up silently warms the wrong artifact and nothing says so.
+          These two are pinned for the cache warm-up in 'build.yml', not because a module
+          configures them. The apptest legs run 'install' and 'deploy.yml' runs 'deploy', while the
+          only job that saves the shared repository runs 'verify' - which binds neither - so both
+          plugins were cold Central fetches on every leg that needed them. Both versions match what
+          the lifecycle already bound, so this pins current behaviour rather than changing it.
+          The warm-up resolves them through the 'install:' and 'deploy:' prefixes, which take their
+          version from here. That is the reason to pin rather than a tidiness one: prefix
+          resolution otherwise takes the newest release, and 'maven-deploy-plugin' is already at
+          4.0.0 on Central while the lifecycle binds 3.2.0 - unpinned, the warm-up would have
+          downloaded an artifact no leg ever uses and left the real one cold.
         -->
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-install-plugin</artifactId>
