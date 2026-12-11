@@ -158,6 +158,14 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
+    ignore:
+      # Held at 3.2.0 until Citrus ships a Jackson 3 swagger-parser. springdoc 3.2.1 moved
+      # swagger-core 2.2.55 -> 3.0.0 ('com.fasterxml' -> 'tools.jackson'), and
+      # 'io.swagger.parser.v3:swagger-parser' - which Citrus 5.x reaches through
+      # 'com.atlassian.oai:swagger-request-validator-core' - has no 3.x release, so every generated
+      # '<Name>OpenApi' dies in '<clinit>' on 'Yaml.mapper()' and three apptest legs go red.
+      # Pinning swagger-core back instead would break springdoc, whose own code is Jackson 3.
+      - dependency-name: 'org.springdoc:*'
   - package-ecosystem: 'gitsubmodule'
     directory: '/opentelemetry-proto'
     schedule:
