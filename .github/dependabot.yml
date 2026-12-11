@@ -165,7 +165,14 @@ updates:
       # 'com.atlassian.oai:swagger-request-validator-core' - has no 3.x release, so every generated
       # '<Name>OpenApi' dies in '<clinit>' on 'Yaml.mapper()' and three apptest legs go red.
       # Pinning swagger-core back instead would break springdoc, whose own code is Jackson 3.
+      # The three 'version-update:*' types are what scopes this to version updates: an ignore
+      # without them would swallow a springdoc *security* advisory too, and this one is held back
+      # for a test-classpath reason, not a reason worth missing a CVE over.
       - dependency-name: 'org.springdoc:*'
+        update-types:
+          - 'version-update:semver-patch'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-major'
   - package-ecosystem: 'gitsubmodule'
     directory: '/opentelemetry-proto'
     schedule:
