@@ -275,10 +275,11 @@
           plugins were cold Central fetches on every leg that needed them. Both versions match what
           the lifecycle already bound, so this pins current behaviour rather than changing it.
           The warm-up resolves them through the 'install:' and 'deploy:' prefixes, which take their
-          version from here. That is the reason to pin rather than a tidiness one: prefix
-          resolution otherwise takes the newest release, and 'maven-deploy-plugin' is already at
-          4.0.0 on Central while the lifecycle binds 3.2.0 - unpinned, the warm-up would have
-          downloaded an artifact no leg ever uses and left the real one cold.
+          version from here. That is the reason to pin rather than a tidiness one: without a pin,
+          what a prefix resolves to is decided by Central's metadata and by however stale the
+          restored repository's copy of it is - and Central's newest release for both of these is
+          '4.0.0-beta-3'. A warm-up that fetched that would leave the artifact every leg actually
+          binds cold, and nothing would report it.
         -->
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
