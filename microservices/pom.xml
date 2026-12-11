@@ -42,6 +42,12 @@
     </io.opentelemetry.javaagent.version>
     <org.flywaydb.version>13.13.0</org.flywaydb.version>
     <org.mapstruct.version>1.6.3</org.mapstruct.version>
+    <!--
+      Held at 3.2.0, together with 'springdoc-openapi.version' in the root pom - lifting one alone
+      leaves half the reactor behind, and a revert of the other one reads as a failed diagnosis
+      because this is the property every microservice reads. Why it is held: see the springdoc
+      'ignore' entry in '.github/dependabot.yml'.
+    -->
     <org.springdoc.version>3.2.0</org.springdoc.version>
     <!-- The 2.0.x line is the one built against Spring Boot 4.1; 1.1.x targets Boot 3. -->
     <spring-ai.version>2.1.0</spring-ai.version>
