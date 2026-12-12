@@ -38,7 +38,9 @@ class DBMigrationUnitTest {
     "V2026_10_10__report_parameter_waivers.sql",
     "9df4a6edd388d4dba13a590e43f2ebc0bbd71dc71db22a5f9bc35e1a4388bf3a",
     "V2026_10_16__api_test_result_target_counts.sql",
-    "ec6f6c084ff80741eae1c125fbf718f05c15b1eb7299091aac5f6d3ed8b58154"
+    "ec6f6c084ff80741eae1c125fbf718f05c15b1eb7299091aac5f6d3ed8b58154",
+    "V2026_12_12__quality_gate_report_backlog_index.sql",
+    "429d88b2abc61e6d28f7249e21cdf0284f38bd3b6121ffaf4fa79778d9e6f712"
   );
 
   @Test

@@ -101,8 +101,8 @@ public interface QualityGateReportRepository
 
   /**
    * The creation instant of the oldest report not yet in a terminal status, which is the only row
-   * the backlog gauge needs: an aggregate the database answers from the index on
-   * {@code report_status}, rather than a count the gauge would have to walk.
+   * the backlog gauge needs: an aggregate the database answers from the first entry of
+   * {@code idx_quality_gate_report_unfinished}, rather than a count the gauge would have to walk.
    * <p>
    * Empty when every report is terminal - {@code MIN} over no rows is {@code null}, which is the
    * no-backlog reading rather than a missing one.
