@@ -98,4 +98,20 @@ public interface QualityGateReportRepository
     @Param("status") int status,
     @Param("initialStatus") Set<Short> initialStatus
   );
+
+  /**
+   * The creation instant of the oldest report not yet in a terminal status, which is the only row
+   * the backlog gauge needs: an aggregate the database answers from the index on
+   * {@code report_status}, rather than a count the gauge would have to walk.
+   * <p>
+   * Empty when every report is terminal - {@code MIN} over no rows is {@code null}, which is the
+   * no-backlog reading rather than a missing one.
+   */
+  @RealizesSw(SwTraceables.SW_058_FAN_OUT_BACKLOG_MEASURED_BY_AGE)
+  @Query(
+    "SELECT MIN(r.createdAt) FROM QualityGateReport r WHERE r.reportStatus IN (:reportStatus)"
+  )
+  Optional<Instant> findOldestCreatedAtByReportStatusIn(
+    @Param("reportStatus") Set<Short> reportStatus
+  );
 }

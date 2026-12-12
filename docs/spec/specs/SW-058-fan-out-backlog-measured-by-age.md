@@ -8,7 +8,7 @@ open
 
 **Lens**: SW
 
-**Status**: planned
+**Status**: active
 
 **Description**
 `report-coordinator-api` exposes two meters over the state of its calculation fan-out.

@@ -6,6 +6,17 @@ management:
     metrics:
       export:
         step: 10s
+otel:
+  instrumentation:
+    micrometer:
+      # Registers the OpenTelemetry starter's MeterRegistry into the composite this module injects,
+      # which is what carries the backlog gauge and the timeout counter out over OTLP. Off by
+      # default, and the flag belongs here rather than in a deployment: as a Spring property only
+      # the starter's bridge reads it, while the OTEL_INSTRUMENTATION_MICROMETER_ENABLED env
+      # variable would switch on the Java agent's bridge as well and export every meter twice from
+      # the JVM image. The chart runs this service as a native image, where there is no agent to
+      # fall back on.
+      enabled: true
 springdoc:
   packages-to-scan: io.github.bbortt.snow.white.microservices.report.coordinator.api.api.rest
 spring:
