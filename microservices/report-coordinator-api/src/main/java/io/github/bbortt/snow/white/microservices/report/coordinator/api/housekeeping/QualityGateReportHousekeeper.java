@@ -14,6 +14,7 @@ import clew.traceables.clew.SwTraceables;
 import clew.traceables.clew.annotation.RealizesSw;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.config.ReportCoordinationServiceProperties;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository.QualityGateReportRepository;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Set;
@@ -27,16 +28,26 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class QualityGateReportHousekeeper implements HousekeepingJob {
 
+  static final String TIMEOUTS_COUNTER = "snow.white.report.timeouts";
+
   private final Clock clock;
   private final QualityGateReportRepository qualityGateReportRepository;
   private final ReportCoordinationServiceProperties reportCoordinationServiceProperties;
+  private final MeterRegistry meterRegistry;
 
   @Override
   /**
    * A report stuck in {@code NOT_STARTED} or {@code IN_PROGRESS} past the cutoff is transitioned
    * to {@code TIMED_OUT} and kept — nothing is deleted.
+   * <p>
+   * The counter takes the same number this already logs, this method being the single writer of
+   * the transition: observing the status change anywhere else would have to distinguish a sweep
+   * from an ordinary completion.
    */
-  @RealizesSw(SwTraceables.SW_018_STALE_REPORTS_TIME_OUT_NOT_DELETED)
+  @RealizesSw({
+    SwTraceables.SW_018_STALE_REPORTS_TIME_OUT_NOT_DELETED,
+    SwTraceables.SW_058_FAN_OUT_BACKLOG_MEASURED_BY_AGE,
+  })
   @Transactional
   public void run() {
     var cutoff = Instant.now(clock).minusSeconds(
@@ -57,5 +68,7 @@ public class QualityGateReportHousekeeper implements HousekeepingJob {
       );
 
     logger.info("Timed out {} stale QualityGate report(s)", updated);
+
+    meterRegistry.counter(TIMEOUTS_COUNTER).increment(updated);
   }
 }

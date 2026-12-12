@@ -9,6 +9,10 @@ package io.github.bbortt.snow.white.microservices.report.coordinator.api.houseke
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.IN_PROGRESS;
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.NOT_STARTED;
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.TIMED_OUT;
+import static io.github.bbortt.snow.white.microservices.report.coordinator.api.housekeeping.QualityGateReportHousekeeper.TIMEOUTS_COUNTER;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -16,6 +20,7 @@ import clew.traceables.clew.SwTraceables;
 import clew.traceables.clew.annotation.VerifiesSw;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.config.ReportCoordinationServiceProperties;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository.QualityGateReportRepository;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Set;
@@ -41,17 +46,21 @@ class QualityGateReportHousekeeperUnitTest {
 
   private ReportCoordinationServiceProperties reportCoordinationServiceProperties;
 
+  private SimpleMeterRegistry meterRegistry;
+
   private QualityGateReportHousekeeper fixture;
 
   @BeforeEach
   void beforeEachSetup() {
     reportCoordinationServiceProperties =
       new ReportCoordinationServiceProperties();
+    meterRegistry = new SimpleMeterRegistry();
 
     fixture = new QualityGateReportHousekeeper(
       clockMock,
       qualityGateReportRepositoryMock,
-      reportCoordinationServiceProperties
+      reportCoordinationServiceProperties,
+      meterRegistry
     );
   }
 
@@ -93,6 +102,35 @@ class QualityGateReportHousekeeperUnitTest {
         TIMED_OUT.getVal(),
         Set.of(NOT_STARTED.getVal(), IN_PROGRESS.getVal())
       );
+    }
+
+    @Test
+    @VerifiesSw(SwTraceables.SW_058_FAN_OUT_BACKLOG_MEASURED_BY_AGE)
+    void countsTheReportsItSwept() {
+      when(
+        qualityGateReportRepositoryMock.updateStatusToTimedOutByCreatedAtBefore(
+          any(),
+          anyInt(),
+          any()
+        )
+      ).thenReturn(3);
+
+      fixture.run();
+
+      var counter = meterRegistry.find(TIMEOUTS_COUNTER).counter();
+      assertThat(counter).isNotNull();
+      assertThat(counter.count()).isEqualTo(3d);
+      assertThat(counter.getId().getTags()).isEmpty();
+    }
+
+    @Test
+    @VerifiesSw(SwTraceables.SW_058_FAN_OUT_BACKLOG_MEASURED_BY_AGE)
+    void countsNothingOnARunThatSweepsNothing() {
+      fixture.run();
+
+      var counter = meterRegistry.find(TIMEOUTS_COUNTER).counter();
+      assertThat(counter).isNotNull();
+      assertThat(counter.count()).isZero();
     }
   }
 }

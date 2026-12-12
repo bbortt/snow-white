@@ -31,8 +31,9 @@ the exclusion below forbids.
 
 A **count of something inside a batch**, and a **gauge of state**, are instrumented in application
 code as Micrometer meters.
-The OpenTelemetry Java agent's `micrometer-1.5` instrumentation bridges those meters to OTLP, so
-no metrics exporter, registry dependency, or scrape endpoint is added.
+The `micrometer-1.5` instrumentation bridges those meters to OTLP, so no metrics exporter, registry
+dependency, or scrape endpoint is added.
+Which component carries that bridge differs per module, and is fixed below.
 
 This excludes three alternatives:
 
@@ -101,23 +102,35 @@ Exactly two modules need one in this increment: `report-coordinator-api`, which 
 `MeterRegistry`, and `api-sync-job`, which carries neither actuator nor the OpenTelemetry starter
 and is the one module where a dependency is added deliberately.
 
-Which registry that is cannot be left to Spring, in either module.
-The agent's `micrometer-1.5` instrumentation observes `Metrics.globalRegistry`, and a meter
-registered anywhere else is not bridged: Spring Boot adds its auto-configured registry _to_ the
-global composite rather than being it, so a meter created on an injected actuator registry sits in
-a sibling of the agent's and propagates nowhere.
-`micrometer-core` on its own supplies no registry bean at all — that auto-configuration arrives
-with actuator, in `spring-boot-actuator-autoconfigure` — so `api-sync-job` has nothing to inject
-either way.
-Both modules therefore register their meters on `Metrics.globalRegistry`, supplied to the class
-that owns the meter as a `MeterRegistry` constructor argument.
-A registry the agent does not observe is the failure this forecloses — it satisfies every local
+Which registry a meter is registered on is decided per module, by which component carries the
+bridge there, and is never left to whichever `MeterRegistry` happens to be injectable.
+
+`api-sync-job` registers on `Metrics.globalRegistry`.
+Its bridge is the Java agent's `micrometer-1.5` instrumentation, which observes that registry and
+nothing else, and the module has no registry bean to confuse it with: `micrometer-core` on its own
+supplies none, that auto-configuration arriving with actuator, which this module does not carry.
+The flag is set as the `OTEL_INSTRUMENTATION_MICROMETER_ENABLED` environment variable, the agent
+reading no Spring configuration.
+
+`report-coordinator-api` registers on the `MeterRegistry` Spring injects.
+Its bridge is the OpenTelemetry starter's own, which registers an OpenTelemetry-backed
+`MeterRegistry` bean ahead of `CompositeMeterRegistryAutoConfiguration`, so the composite this
+module injects contains it and a meter on that composite is exported.
+`Metrics.globalRegistry` would be the wrong target here, because the chart deploys this service as
+a native image and there is no agent in it to observe that registry — the agent reaches only the
+JVM image, which is the development stack's.
+The flag is set as the `otel.instrumentation.micrometer.enabled` Spring property rather than the
+equivalent environment variable: both bridges read that variable, so in the JVM image it would
+switch on the agent's as well and export every meter twice.
+
+A registry nothing bridges is the failure both choices foreclose — it satisfies every local
 assertion and exports nothing, which is why the verification below proves export rather than
 registration.
 
-That constructor argument is the reason for Micrometer over the OpenTelemetry Metrics API: a unit
-test can pass a `SimpleMeterRegistry` with no agent attached, which an agent-bridged OpenTelemetry
-`Meter` cannot offer as cheaply.
+Either way the registry is supplied to the class that owns the meter as a `MeterRegistry`
+constructor argument, and that argument is the reason for Micrometer over the OpenTelemetry Metrics
+API: a unit test can pass a `SimpleMeterRegistry` with no bridge attached, which a bridged
+OpenTelemetry `Meter` cannot offer as cheaply.
 
 The other actuator-carrying modules — `api-gateway`, `api-index-api`, `openapi-coverage-stream`,
 `quality-gate-api`, and `mcp-api` — need no meter at all here.
@@ -135,9 +148,9 @@ A review confirms each metric fixed by a sibling spec is implemented by the mech
 assigns to its kind.
 An integration or application test asserts the code-instrumented counters and gauges are
 registered and move, driven through a `MeterRegistry` rather than through an exported metric.
-A review confirms every module registering a meter supplies `Metrics.globalRegistry` to it, in
-`report-coordinator-api` as much as in `api-sync-job`, since an injected actuator registry is a
-sibling of the agent's rather than the global composite.
+A review confirms each module registering a meter supplies the registry its own bridge reads —
+`Metrics.globalRegistry` in `api-sync-job`, the injected composite in `report-coordinator-api` —
+and that the module enables that bridge in the form named above.
 An application test per instrumented module asserts the meter's value arrives at a collector,
 which is the only check that tells a bridged registry from an unbridged one.
 The derived durations are verified where they are produced, by
