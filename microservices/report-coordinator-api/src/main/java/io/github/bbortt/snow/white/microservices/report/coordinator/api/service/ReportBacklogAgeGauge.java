@@ -23,8 +23,12 @@ import org.springframework.stereotype.Component;
 
 /**
  * The age of the oldest report the fan-out has not finished, as a gauge rather than a count of
- * open reports: a busy deployment and a stuck one show the same number of open reports, while a
- * stuck one is the only one whose oldest member keeps ageing.
+ * open reports: a busy deployment and a stuck one show the same number of open reports, while on a
+ * stuck one the oldest member keeps ageing - up to the housekeeping cutoff, past which the sweep
+ * takes that report out of this population and
+ * {@link io.github.bbortt.snow.white.microservices.report.coordinator.api.housekeeping.QualityGateReportHousekeeper}'s
+ * counter reports it instead. The two are read together, and the cutoff is the threshold this
+ * gauge is read against.
  * <p>
  * Registered in the constructor so the series exists from startup, reading zero on an idle
  * deployment rather than appearing the first time something is slow.
@@ -51,7 +55,13 @@ public class ReportBacklogAgeGauge {
     this.clock = clock;
     this.qualityGateReportRepository = qualityGateReportRepository;
 
-    Gauge.builder(BACKLOG_AGE_GAUGE, this::backlogAgeSeconds)
+    // Measured off this bean rather than a supplier lambda: a registry holds the measured object
+    // weakly, and this one is a singleton the context keeps for the life of the process.
+    Gauge.builder(
+      BACKLOG_AGE_GAUGE,
+      this,
+      ReportBacklogAgeGauge::backlogAgeSeconds
+    )
       .description(
         "Age of the oldest quality gate report the fan-out has not finished"
       )
