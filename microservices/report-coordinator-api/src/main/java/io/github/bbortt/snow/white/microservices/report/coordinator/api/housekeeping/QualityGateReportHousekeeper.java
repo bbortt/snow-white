@@ -14,18 +14,17 @@ import clew.traceables.clew.SwTraceables;
 import clew.traceables.clew.annotation.RealizesSw;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.config.ReportCoordinationServiceProperties;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository.QualityGateReportRepository;
+import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Set;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class QualityGateReportHousekeeper implements HousekeepingJob {
 
   static final String TIMEOUTS_COUNTER = "snow.white.report.timeouts";
@@ -33,7 +32,27 @@ public class QualityGateReportHousekeeper implements HousekeepingJob {
   private final Clock clock;
   private final QualityGateReportRepository qualityGateReportRepository;
   private final ReportCoordinationServiceProperties reportCoordinationServiceProperties;
-  private final MeterRegistry meterRegistry;
+  private final Counter timeouts;
+
+  public QualityGateReportHousekeeper(
+    Clock clock,
+    QualityGateReportRepository qualityGateReportRepository,
+    ReportCoordinationServiceProperties reportCoordinationServiceProperties,
+    MeterRegistry meterRegistry
+  ) {
+    this.clock = clock;
+    this.qualityGateReportRepository = qualityGateReportRepository;
+    this.reportCoordinationServiceProperties =
+      reportCoordinationServiceProperties;
+
+    // Registered here rather than resolved per run, so the series exists from startup: the
+    // housekeeping schedule is off unless a deployment sets it, and a counter that appears only
+    // once something has timed out leaves a dashboard with no data to show in the ordinary case.
+    this.timeouts = Counter.builder(TIMEOUTS_COUNTER)
+      .description("Quality gate reports housekeeping gave up on")
+      .baseUnit("{report}")
+      .register(meterRegistry);
+  }
 
   @Override
   /**
@@ -69,6 +88,6 @@ public class QualityGateReportHousekeeper implements HousekeepingJob {
 
     logger.info("Timed out {} stale QualityGate report(s)", updated);
 
-    meterRegistry.counter(TIMEOUTS_COUNTER).increment(updated);
+    timeouts.increment(updated);
   }
 }
