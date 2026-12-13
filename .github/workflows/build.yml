@@ -503,7 +503,7 @@ jobs:
       max-parallel: 3
       # The full version matrix runs weekly only; pull requests test against the pinned latest.
       matrix:
-        postgres: ${{ fromJSON(github.event_name == 'schedule' && '["16-alpine", "17-alpine", "18-alpine"]' || '["18-alpine"]') }}
+        postgres: ${{ fromJSON(github.event_name == 'schedule' && '["16-alpine", "17-alpine", "18-alpine", "19-alpine"]' || '["19-alpine"]') }}
         # | `kafka.version` | `confluentinc/cp-kafka` |
         # |-----------------|-------------------------|
         # | `4.0`           | `8.0.x`                 |
