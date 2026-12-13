@@ -6,12 +6,14 @@
 
 package io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository;
 
+import static jakarta.persistence.LockModeType.PESSIMISTIC_WRITE;
 import static org.springframework.data.jpa.repository.EntityGraph.EntityGraphType.LOAD;
 
 import clew.traceables.clew.SwTraceables;
 import clew.traceables.clew.annotation.RealizesSw;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.QualityGateReport;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -19,6 +21,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -86,6 +89,53 @@ public interface QualityGateReportRepository
   )
   Optional<Short> findReportStatusByCalculationId(
     @Param("calculationId") UUID calculationId
+  );
+
+  /**
+   * The same projection, locked: the row a delivered result is about to aggregate into, held for
+   * the rest of that transaction.
+   * <p>
+   * What it holds the delivery against is the housekeeper, which may be sweeping this very report.
+   * Reading the report unlocked leaves the delivery deciding from a status the sweep has since
+   * replaced: it would observe a duration the sweep already observed, and write its own status
+   * over the {@code TIMED_OUT} the sweep committed, the aggregation's protection of a terminal
+   * status being applied to the status it read rather than to the one in the row.
+   */
+  @RealizesSw(
+    SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+  )
+  @Lock(PESSIMISTIC_WRITE)
+  @Query(
+    "SELECT r.reportStatus FROM QualityGateReport r WHERE r.calculationId = :calculationId"
+  )
+  Optional<Short> lockReportStatusByCalculationId(
+    @Param("calculationId") UUID calculationId
+  );
+
+  /**
+   * The creation instants of the reports the sweep is about to time out, locked for the rest of
+   * its transaction.
+   * <p>
+   * The lock is what makes these the ages of exactly the rows
+   * {@link #updateStatusToTimedOutByCreatedAtBefore(Instant, int, Set)} goes on to transition: an
+   * unlocked read would let a report reach a terminal status in between, where the update's own
+   * status filter skips it while this list still carries its age - recording a calculation that
+   * in fact completed as a timed-out one.
+   * <p>
+   * Ordered so that two sweeps overlapping - the schedule and a manual run - take the same rows in
+   * the same order, rather than deadlocking by meeting in the middle. The key breaks the tie
+   * between reports created in the same instant, which a batch of them are.
+   */
+  @RealizesSw(
+    SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+  )
+  @Lock(PESSIMISTIC_WRITE)
+  @Query(
+    "SELECT r.createdAt FROM QualityGateReport r WHERE r.createdAt < :cutoff AND r.reportStatus IN (:reportStatus) ORDER BY r.createdAt, r.calculationId"
+  )
+  List<@NonNull Instant> lockCreatedAtOfReportsToTimeOut(
+    @Param("cutoff") Instant cutoff,
+    @Param("reportStatus") Set<Short> reportStatus
   );
 
   @RealizesSw(SwTraceables.SW_018_STALE_REPORTS_TIME_OUT_NOT_DELETED)

@@ -8,7 +8,7 @@ not from a span or a record timestamp
 
 **Lens**: SW
 
-**Status**: planned
+**Status**: active
 
 **Description**
 `report-coordinator-api` records `snow.white.report.duration`, a histogram in seconds, measuring the

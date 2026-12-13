@@ -14,15 +14,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import clew.traceables.clew.SwTraceables;
 import clew.traceables.clew.annotation.VerifiesSw;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.config.ReportCoordinationServiceProperties;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository.QualityGateReportRepository;
+import io.github.bbortt.snow.white.microservices.report.coordinator.api.service.ReportDurationTimer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -44,6 +48,9 @@ class QualityGateReportHousekeeperUnitTest {
   @Mock
   private QualityGateReportRepository qualityGateReportRepositoryMock;
 
+  @Mock
+  private ReportDurationTimer reportDurationTimerMock;
+
   private ReportCoordinationServiceProperties reportCoordinationServiceProperties;
 
   private SimpleMeterRegistry meterRegistry;
@@ -60,6 +67,7 @@ class QualityGateReportHousekeeperUnitTest {
       clockMock,
       qualityGateReportRepositoryMock,
       reportCoordinationServiceProperties,
+      reportDurationTimerMock,
       meterRegistry
     );
   }
@@ -131,6 +139,48 @@ class QualityGateReportHousekeeperUnitTest {
       var counter = meterRegistry.find(TIMEOUTS_COUNTER).counter();
       assertThat(counter).isNotNull();
       assertThat(counter.count()).isZero();
+    }
+
+    /**
+     * One observation per swept report, each carrying the instant that report was triggered at -
+     * where the sweep's own row count would give one observation per run.
+     */
+    @Test
+    @VerifiesSw(
+      SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+    )
+    void observesTheDurationOfEveryReportItSwept() {
+      var triggeredAnHourAgo = FIXED_NOW.minusSeconds(3600);
+      var triggeredTenMinutesAgo = FIXED_NOW.minusSeconds(600);
+
+      when(
+        qualityGateReportRepositoryMock.lockCreatedAtOfReportsToTimeOut(
+          any(),
+          any()
+        )
+      ).thenReturn(List.of(triggeredAnHourAgo, triggeredTenMinutesAgo));
+
+      fixture.run();
+
+      verify(reportDurationTimerMock).recordAfterTransactionCommit(
+        triggeredAnHourAgo,
+        TIMED_OUT
+      );
+      verify(reportDurationTimerMock).recordAfterTransactionCommit(
+        triggeredTenMinutesAgo,
+        TIMED_OUT
+      );
+      verifyNoMoreInteractions(reportDurationTimerMock);
+    }
+
+    @Test
+    @VerifiesSw(
+      SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+    )
+    void observesNothingOnARunThatSweepsNothing() {
+      fixture.run();
+
+      verifyNoInteractions(reportDurationTimerMock);
     }
   }
 }

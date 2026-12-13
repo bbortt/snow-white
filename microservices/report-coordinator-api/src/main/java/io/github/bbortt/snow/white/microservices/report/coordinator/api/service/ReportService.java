@@ -7,6 +7,8 @@
 package io.github.bbortt.snow.white.microservices.report.coordinator.api.service;
 
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.FINISHED_EXCEPTIONALLY;
+import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.IN_PROGRESS;
+import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.NOT_STARTED;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import static java.util.Objects.requireNonNull;
@@ -62,6 +64,7 @@ public class ReportService {
   private final QualityGateStatusCalculator qualityGateStatusCalculator;
 
   private final QualityGateCalculationRequestDispatcher dispatcher;
+  private final ReportDurationTimer reportDurationTimer;
 
   @WithSpan
   public Optional<QualityGateReport> findReportByCalculationId(
@@ -136,6 +139,13 @@ public class ReportService {
     );
   }
 
+  /**
+   * The report's row is locked before it is read, for the reason
+   * {@link QualityGateReportRepository#lockReportStatusByCalculationId(UUID)} gives: the
+   * housekeeper may be sweeping this very report, and a delivery that read it beforehand decides
+   * from a status that no longer exists. It serializes the deliveries of one calculation against
+   * each other too, which is the same report row they aggregate into.
+   */
   @WithSpan
   @Transactional
   public void updateReportWithOpenApiCoverageResults(
@@ -143,6 +153,8 @@ public class ReportService {
     OpenApiCoverageResponseEvent event
   ) {
     tagCurrentSpanWithCalculationId(calculationId);
+
+    qualityGateReportRepository.lockReportStatusByCalculationId(calculationId);
 
     var report = findReportByCalculationId(calculationId).orElseGet(() -> {
       logger.warn(
@@ -317,11 +329,41 @@ public class ReportService {
     return persistedReport.withApiTests(persistedApiTests);
   }
 
+  /**
+   * Linking the last outstanding result is where the end-to-end duration is observed: it is the
+   * one transition out of the unfinished pair a report makes. A redelivery that later flips a
+   * {@code PASSED} report to {@code FAILED} does not re-enter that pair, and a report the
+   * housekeeper already swept to {@code TIMED_OUT} was observed by that sweep - both read as a
+   * status that was already finished here, and neither is observed twice.
+   * <p>
+   * The status is read before the calculator runs because
+   * {@link QualityGateReport#withReportStatus(ReportStatus)} writes in place: afterwards there is
+   * no instance left holding the status this transaction found.
+   */
+  @RealizesSw(
+    SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+  )
   private void updateWithStatusUpdate(QualityGateReport qualityGateReport) {
+    var statusBeforeUpdate = qualityGateReport.getReportStatus();
+
     var qualityGateReportWithUpdatedStatus =
       qualityGateStatusCalculator.withUpdatedReportStatus(qualityGateReport);
 
     qualityGateReportRepository.save(qualityGateReportWithUpdatedStatus);
+
+    if (
+      isUnfinished(statusBeforeUpdate) &&
+      !isUnfinished(qualityGateReportWithUpdatedStatus.getReportStatus())
+    ) {
+      reportDurationTimer.recordAfterTransactionCommit(
+        qualityGateReportWithUpdatedStatus.getCreatedAt(),
+        qualityGateReportWithUpdatedStatus.getReportStatus()
+      );
+    }
+  }
+
+  private static boolean isUnfinished(ReportStatus reportStatus) {
+    return NOT_STARTED.equals(reportStatus) || IN_PROGRESS.equals(reportStatus);
   }
 
   @WithSpan

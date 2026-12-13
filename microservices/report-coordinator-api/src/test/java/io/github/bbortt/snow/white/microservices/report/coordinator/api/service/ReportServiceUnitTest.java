@@ -7,9 +7,13 @@
 package io.github.bbortt.snow.white.microservices.report.coordinator.api.service;
 
 import static io.github.bbortt.snow.white.commons.quality.gate.ApiType.OPENAPI;
+import static io.github.bbortt.snow.white.microservices.report.coordinator.api.TestData.defaultApiTest;
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.TestData.minimalQualityGateReport;
+import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.FAILED;
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.FINISHED_EXCEPTIONALLY;
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.IN_PROGRESS;
+import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.PASSED;
+import static io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus.TIMED_OUT;
 import static java.util.Collections.emptySet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -20,6 +24,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -30,7 +35,9 @@ import static org.springframework.transaction.support.TransactionSynchronization
 import static org.springframework.transaction.support.TransactionSynchronizationManager.setActualTransactionActive;
 
 import clew.traceables.clew.ArchTraceables;
+import clew.traceables.clew.SwTraceables;
 import clew.traceables.clew.annotation.VerifiesArch;
+import clew.traceables.clew.annotation.VerifiesSw;
 import io.github.bbortt.snow.white.commons.event.OpenApiCoverageResponseEvent;
 import io.github.bbortt.snow.white.commons.event.dto.ApiInformation;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.api.mapper.ApiTestResultMapper;
@@ -38,12 +45,14 @@ import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.m
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ApiTestResult;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.QualityGateReport;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportParameter;
+import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.model.ReportStatus;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository.ApiTestRepository;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository.QualityGateReportRepository;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.service.dto.QualityGateConfig;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.service.exception.QualityGateNotFoundException;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.sdk.testing.junit5.OpenTelemetryExtension;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -91,6 +100,9 @@ class ReportServiceUnitTest {
 
   @Mock
   private QualityGateCalculationRequestDispatcher dispatcherMock;
+
+  @Mock
+  private ReportDurationTimer reportDurationTimerMock;
 
   @InjectMocks
   private ReportService fixture;
@@ -624,6 +636,182 @@ class ReportServiceUnitTest {
         any(Specification.class),
         eq(pageable)
       );
+    }
+  }
+
+  /**
+   * The edge the end-to-end duration is observed at: the report leaving the unfinished pair, which
+   * it does once. Driven through a delivered coverage response because that is the only caller
+   * that reaches it, with the status the aggregation arrives at stubbed per case.
+   */
+  @Nested
+  class ReportDurationObservationTest {
+
+    private static final UUID CALCULATION_ID = UUID.fromString(
+      "0d0a4a7d-ecb9-4c5a-96f6-40c0ff2d8265"
+    );
+    private static final String QUALITY_GATE_CONFIG_NAME = "test-config";
+    private static final Instant INITIATED_AT = Instant.parse(
+      "2026-03-18T12:00:00Z"
+    );
+
+    @Test
+    @VerifiesSw(
+      SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+    )
+    void observesTheReportFromItsOwnTriggeringInstant() throws QualityGateNotFoundException {
+      deliverCoverageResponse(IN_PROGRESS, PASSED);
+
+      verify(reportDurationTimerMock).recordAfterTransactionCommit(
+        INITIATED_AT,
+        PASSED
+      );
+    }
+
+    @Test
+    @VerifiesSw(
+      SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+    )
+    void observesNothingWhileResultsAreStillOutstanding() throws QualityGateNotFoundException {
+      deliverCoverageResponse(IN_PROGRESS, IN_PROGRESS);
+
+      verifyNoInteractions(reportDurationTimerMock);
+    }
+
+    /**
+     * The other delivery path. A response carrying an error message finishes the report
+     * exceptionally, which is as terminal as a verdict and ends the calculation just the same.
+     */
+    @Test
+    @VerifiesSw(
+      SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+    )
+    void observesAReportFinishedExceptionally() {
+      var report = reportInStatus(IN_PROGRESS);
+
+      doReturn(Optional.of(report))
+        .when(qualityGateReportRepositoryMock)
+        .findById(CALCULATION_ID);
+
+      var apiInformation = mock(ApiInformation.class);
+
+      doReturn(defaultApiTest())
+        .when(qualityGateReportApiTestsFilterMock)
+        .findApiTestMatchingApiInformationInQualityGateReport(
+          report,
+          apiInformation
+        );
+
+      doReturn(reportInStatus(FINISHED_EXCEPTIONALLY))
+        .when(qualityGateStatusCalculatorMock)
+        .withUpdatedReportStatus(report);
+
+      fixture.updateReportWithOpenApiCoverageResults(
+        CALCULATION_ID,
+        new OpenApiCoverageResponseEvent(apiInformation, "coverage failed")
+      );
+
+      verify(reportDurationTimerMock).recordAfterTransactionCommit(
+        INITIATED_AT,
+        FINISHED_EXCEPTIONALLY
+      );
+    }
+
+    /**
+     * Reading the report before locking its row is what would let a sweep slip in between and be
+     * observed twice, so the order of the two is the assertion.
+     */
+    @Test
+    @VerifiesSw(
+      SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+    )
+    void locksTheReportRowBeforeReadingIt() throws QualityGateNotFoundException {
+      deliverCoverageResponse(IN_PROGRESS, PASSED);
+
+      var inOrder = inOrder(qualityGateReportRepositoryMock);
+      inOrder
+        .verify(qualityGateReportRepositoryMock)
+        .lockReportStatusByCalculationId(CALCULATION_ID);
+      inOrder.verify(qualityGateReportRepositoryMock).findById(CALCULATION_ID);
+    }
+
+    /**
+     * {@code PASSED} is not sticky, so a corrected result can flip an already observed report to
+     * {@code FAILED} - the second edge, which carries no second observation.
+     */
+    @Test
+    @VerifiesSw(
+      SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+    )
+    void observesNothingWhenALaterResultFlipsAnObservedReport() throws QualityGateNotFoundException {
+      deliverCoverageResponse(PASSED, FAILED);
+
+      verifyNoInteractions(reportDurationTimerMock);
+    }
+
+    /**
+     * A late result linked after the housekeeper swept the report: the sweep took the observation.
+     */
+    @Test
+    @VerifiesSw(
+      SwTraceables.SW_059_END_TO_END_DURATION_FROM_THE_TRIGGERING_INSTANT
+    )
+    void observesNothingOnAReportTheSweepAlreadyObserved() throws QualityGateNotFoundException {
+      deliverCoverageResponse(TIMED_OUT, TIMED_OUT);
+
+      verifyNoInteractions(reportDurationTimerMock);
+    }
+
+    private void deliverCoverageResponse(
+      ReportStatus statusBeforeDelivery,
+      ReportStatus statusAfterDelivery
+    ) throws QualityGateNotFoundException {
+      var report = reportInStatus(statusBeforeDelivery);
+
+      doReturn(Optional.of(report))
+        .when(qualityGateReportRepositoryMock)
+        .findById(CALCULATION_ID);
+
+      doReturn(
+        new QualityGateConfig(
+          QUALITY_GATE_CONFIG_NAME,
+          Set.of("PATH_COVERAGE"),
+          100
+        )
+      )
+        .when(qualityGateServiceMock)
+        .findQualityGateConfigByName(QUALITY_GATE_CONFIG_NAME);
+
+      var apiInformation = mock(ApiInformation.class);
+      var apiTest = defaultApiTest();
+
+      doReturn(apiTest)
+        .when(qualityGateReportApiTestsFilterMock)
+        .findApiTestMatchingApiInformationInQualityGateReport(
+          report,
+          apiInformation
+        );
+
+      // A separate instance, QualityGateReport#withReportStatus writing in place: the aggregation's
+      // answer has to be readable beside the status the delivery found.
+      doReturn(reportInStatus(statusAfterDelivery))
+        .when(qualityGateStatusCalculatorMock)
+        .withUpdatedReportStatus(report);
+
+      fixture.updateReportWithOpenApiCoverageResults(
+        CALCULATION_ID,
+        new OpenApiCoverageResponseEvent(apiInformation, emptySet())
+      );
+    }
+
+    private QualityGateReport reportInStatus(ReportStatus reportStatus) {
+      return QualityGateReport.builder()
+        .calculationId(CALCULATION_ID)
+        .qualityGateConfigName(QUALITY_GATE_CONFIG_NAME)
+        .reportParameter(mock(ReportParameter.class))
+        .reportStatus(reportStatus.getVal())
+        .createdAt(INITIATED_AT)
+        .build();
     }
   }
 }
