@@ -55,10 +55,19 @@ class ReportBacklogAgeGaugeIT extends AbstractReportCoordinationServiceIT {
 
   private MeterRegistry meterRegistry;
 
+  /**
+   * The backlog is emptied here as well as afterwards, every integration test in this module
+   * sharing one database: the first test of this class would otherwise read whichever rows the
+   * previous class left behind.
+   */
   @BeforeEach
   void beforeEachSetup() {
+    emptyTheBacklog();
+
     meterRegistry = new SimpleMeterRegistry();
 
+    // Discarded on purpose: the gauge it registers holds it, by the strong reference that
+    // registration asks for, so the registry below is the only handle the assertions need.
     new ReportBacklogAgeGauge(
       Clock.systemUTC(),
       qualityGateReportRepository,
@@ -66,7 +75,6 @@ class ReportBacklogAgeGaugeIT extends AbstractReportCoordinationServiceIT {
     );
   }
 
-  @BeforeEach
   @AfterEach
   void emptyTheBacklog() {
     qualityGateReportRepository.deleteAll();
