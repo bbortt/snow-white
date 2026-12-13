@@ -55,8 +55,9 @@ public class ReportBacklogAgeGauge {
     this.clock = clock;
     this.qualityGateReportRepository = qualityGateReportRepository;
 
-    // Measured off this bean rather than a supplier lambda: a registry holds the measured object
-    // weakly, and this one is a singleton the context keeps for the life of the process.
+    // A registry holds the measured object weakly, and a gauge whose object was collected reports
+    // NaN. Spring keeps this singleton either way; the strong reference is what makes that true of
+    // an instance constructed outside a context too, which is how the tests drive it.
     Gauge.builder(
       BACKLOG_AGE_GAUGE,
       this,
@@ -66,6 +67,7 @@ public class ReportBacklogAgeGauge {
         "Age of the oldest quality gate report the fan-out has not finished"
       )
       .baseUnit("s")
+      .strongReference(true)
       .register(meterRegistry);
   }
 
