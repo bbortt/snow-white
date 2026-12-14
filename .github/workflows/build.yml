@@ -153,7 +153,7 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.organization=bbortt-github \
             -Dsonar.projectKey=bbortt_snow-white
-      # Resolves the two plugins this job's own lifecycle never touches. The apptest legs run
+      # Resolves the plugins this job's own lifecycle never touches. The apptest legs run
       # 'install' - they have to, because the image build is a second Maven invocation that
       # resolves the sibling jars out of '~/.m2' rather than the reactor - and 'deploy.yml' runs
       # 'deploy', while this, the only saver, runs 'verify', which binds neither. So neither plugin
@@ -168,11 +168,25 @@ jobs:
       # promise in 'setup-maven' that no reactor snapshot reaches this cache. Versions come from
       # the root pom's 'pluginManagement' - see the note on the pins there, which is load-bearing.
       #
+      # 'docker-maven-plugin' and 'native-maven-plugin' are the same hole one level out: only the
+      # 'apptest' and native profiles bind them, and this job activates neither, so every apptest
+      # job fetched the first cold and the native job the second - all three legs of a single run
+      # died that way on 2026-12-13.
+      #
+      # The native one cannot be a prefix invocation: the plugin has no 'help' goal, and 'native:'
+      # at the root resolves a version this build never uses, because the pin lives in
+      # 'microservices/pom.xml'. 'help:describe' from there reads the descriptor out of the pinned
+      # jar instead. That warms the plugin, not its transitive dependencies - enough for the
+      # failure seen, and the most a no-op invocation can do.
+      #
       # Gated like the save below, because on every other leg this is the cold fetch it exists to
       # prevent: a 429 here would fail the job instead of a later one.
       - name: Warm Up Maven Repository
         if: github.ref == 'refs/heads/main' && matrix.java == 25
-        run: ./mvnw -B -N install:help deploy:help -Ddetail=false
+        run: |
+          ./mvnw -B -N install:help deploy:help docker:help -Ddetail=false
+          ./mvnw -B -N -f microservices/pom.xml \
+            help:describe -Dplugin=org.graalvm.buildtools:native-maven-plugin -Ddetail=false
       # The only saver in the repository, and last in the job so a green build's cache carries
       # Sonar's plugin jars as well. A save from a pull request lands in that request's cache
       # scope, which no other run can read - twenty-eight of those are what pushed this repository
