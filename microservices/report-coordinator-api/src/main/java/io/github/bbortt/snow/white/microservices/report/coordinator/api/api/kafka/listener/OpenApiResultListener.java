@@ -32,7 +32,6 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Component
@@ -47,12 +46,19 @@ public class OpenApiResultListener {
    * An unmatchable response is acknowledged rather than retried; any other failure is rethrown for
    * redelivery, and on the final delivery attempt it is first recorded on the report so it reaches
    * a terminal status instead of waiting for the housekeeping timeout.
+   * <p>
+   * Deliberately not {@code @Transactional}: both of those outcomes need the failed attempt's
+   * transaction to be over before they are reached. {@link ReportService} marks a transaction it
+   * merely joins as rollback-only on its way out, so one opened here would be doomed by the time
+   * either branch below runs - discarding the recording, and turning the acknowledgement into an
+   * {@code UnexpectedRollbackException} at this method's own commit, which Kafka sees as the
+   * failed delivery that acknowledging exists to avoid. Each {@link ReportService} call brings its
+   * own boundary instead.
    */
   @RealizesSw(SwTraceables.SW_019_FINAL_DELIVERY_ATTEMPT_ABSORBS_FAILURE)
   @ConcernsArch(
     ArchTraceables.ARCH_004_PER_API_TEST_FAN_OUT_KEYED_BY_CALCULATION_ID
   )
-  @Transactional
   @KafkaListener(
     groupId = "${" + CONSUMER_GROUP_ID + ":" + DEFAULT_CONSUMER_GROUP_ID + "}",
     topics = { "${" + OPENAPI_CALCULATION_RESPONSE_TOPIC + "}" }
@@ -73,38 +79,62 @@ public class OpenApiResultListener {
 
     var openApiCoverageResponseEvent =
       openApiCoverageResponseEventConsumerRecord.value();
+    // The handling below stays inside this scope: a try-with-resources closes before the catch
+    // clauses of its own try, which would leave the recording's span unparented to the trace the
+    // incoming record carries.
     try (var _ = extractedContext.makeCurrent()) {
-      reportService.updateReportWithOpenApiCoverageResults(
-        calculationId,
-        openApiCoverageResponseEvent
-      );
-    } catch (TestResultForUnknownApiException e) {
-      logger.error("Failed to update OpenAPI result '{}'!", calculationId, e);
-    } catch (RuntimeException runtimeException) {
-      logger.error(
-        "Failed to persist OpenAPI result '{}'! Rejecting Kafka message for retry.",
-        calculationId,
-        runtimeException
-      );
+      try {
+        reportService.updateReportWithOpenApiCoverageResults(
+          calculationId,
+          openApiCoverageResponseEvent
+        );
+      } catch (TestResultForUnknownApiException e) {
+        logger.error("Failed to update OpenAPI result '{}'!", calculationId, e);
+      } catch (RuntimeException runtimeException) {
+        logger.error(
+          "Failed to persist OpenAPI result '{}'! Rejecting Kafka message for retry.",
+          calculationId,
+          runtimeException
+        );
 
-      if (
-        isLastDeliveryAttempt(
-          openApiCoverageResponseEventConsumerRecord.headers()
-        )
-      ) {
-        reportService
-          .findReportByCalculationId(calculationId)
-          .ifPresent(report ->
-            reportService.handleExceptionalResponse(
-              report,
-              openApiCoverageResponseEvent.withErrorMessage(
-                runtimeException.getMessage()
-              )
-            )
+        if (
+          isLastDeliveryAttempt(
+            openApiCoverageResponseEventConsumerRecord.headers()
+          )
+        ) {
+          recordDeliveryFailure(
+            calculationId,
+            openApiCoverageResponseEvent,
+            runtimeException
           );
-      }
+        }
 
-      throw runtimeException;
+        throw runtimeException;
+      }
+    }
+  }
+
+  /**
+   * The recording is best-effort: it is reached while already handling a failure, and its own
+   * failure must not replace the one being propagated - that is the cause the error handler
+   * reports, and the only record of why the delivery was rejected.
+   */
+  private void recordDeliveryFailure(
+    UUID calculationId,
+    OpenApiCoverageResponseEvent event,
+    RuntimeException cause
+  ) {
+    try {
+      reportService.recordDeliveryFailure(
+        calculationId,
+        event.withErrorMessage(cause.getMessage())
+      );
+    } catch (RuntimeException recordingException) {
+      logger.error(
+        "Failed to record the final delivery failure of '{}'! The report is left to the housekeeping sweep.",
+        calculationId,
+        recordingException
+      );
     }
   }
 

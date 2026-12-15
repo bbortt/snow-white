@@ -176,8 +176,38 @@ public class ReportService {
     handleSuccessfulResponse(report, event);
   }
 
+  /**
+   * The same recording as the error-carrying response takes, for a delivery whose processing threw
+   * instead - in a transaction of its own, which is the only place it can happen.
+   * {@link #updateReportWithOpenApiCoverageResults(UUID, OpenApiCoverageResponseEvent)} marks the
+   * transaction it joins as rollback-only on its way out, so a recording sharing that transaction
+   * is written and then discarded, leaving the report to the housekeeping sweep this exists to
+   * pre-empt. It also still holds this row's lock until it rolls back, so the recording has to
+   * follow that rollback rather than run beside it - the caller must not hold a transaction open
+   * across this call.
+   * <p>
+   * The row is locked again here for the reason it was locked there: between the failed attempt
+   * and this one the housekeeper may have swept the report, and the recording must not write its
+   * status over a committed {@code TIMED_OUT}.
+   */
+  @WithSpan
+  @Transactional
   @RealizesSw(SwTraceables.SW_019_FINAL_DELIVERY_ATTEMPT_ABSORBS_FAILURE)
-  public void handleExceptionalResponse(
+  public void recordDeliveryFailure(
+    UUID calculationId,
+    OpenApiCoverageResponseEvent event
+  ) {
+    tagCurrentSpanWithCalculationId(calculationId);
+
+    qualityGateReportRepository.lockReportStatusByCalculationId(calculationId);
+
+    findReportByCalculationId(calculationId).ifPresent(report ->
+      handleExceptionalResponse(report, event)
+    );
+  }
+
+  @RealizesSw(SwTraceables.SW_019_FINAL_DELIVERY_ATTEMPT_ABSORBS_FAILURE)
+  private void handleExceptionalResponse(
     QualityGateReport report,
     OpenApiCoverageResponseEvent event
   ) {

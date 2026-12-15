@@ -6,7 +6,6 @@
 
 package io.github.bbortt.snow.white.microservices.report.coordinator.api.api.kafka.listener;
 
-import static io.github.bbortt.snow.white.microservices.report.coordinator.api.TestData.minimalQualityGateReport;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Collections.emptySet;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,7 +35,6 @@ import io.opentelemetry.context.propagation.ContextPropagators;
 import io.opentelemetry.context.propagation.TextMapGetter;
 import io.opentelemetry.context.propagation.TextMapPropagator;
 import java.nio.ByteBuffer;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -228,7 +226,7 @@ class OpenApiResultListenerUnitTest {
         )
       ).isEqualTo(exception);
 
-      verify(reportServiceMock, never()).handleExceptionalResponse(
+      verify(reportServiceMock, never()).recordDeliveryFailure(
         any(),
         any(OpenApiCoverageResponseEvent.class)
       );
@@ -248,11 +246,6 @@ class OpenApiResultListenerUnitTest {
         .when(reportServiceMock)
         .updateReportWithOpenApiCoverageResults(CALCULATION_ID, event);
 
-      var qualityGateReport = minimalQualityGateReport(CALCULATION_ID);
-      doReturn(Optional.of(qualityGateReport))
-        .when(reportServiceMock)
-        .findReportByCalculationId(CALCULATION_ID);
-
       assertThatThrownBy(() ->
         fixture.onOpenApiCoverageResponse(
           getOpenApiCoverageResponseEventConsumerRecord(
@@ -264,8 +257,8 @@ class OpenApiResultListenerUnitTest {
 
       ArgumentCaptor<OpenApiCoverageResponseEvent> openApiCoverageResponseEventArgumentCaptor =
         captor();
-      verify(reportServiceMock).handleExceptionalResponse(
-        eq(qualityGateReport),
+      verify(reportServiceMock).recordDeliveryFailure(
+        eq(CALCULATION_ID),
         openApiCoverageResponseEventArgumentCaptor.capture()
       );
 
@@ -273,6 +266,35 @@ class OpenApiResultListenerUnitTest {
         .isNotNull()
         .extracting(OpenApiCoverageResponseEvent::errorMessage)
         .isEqualTo(rootCause);
+    }
+
+    @Test
+    @VerifiesSw(SwTraceables.SW_019_FINAL_DELIVERY_ATTEMPT_ABSORBS_FAILURE)
+    void shouldStillThrowTheOriginalCause_whenTheRecordingItselfFails() {
+      withValidOpenTelemetryContext();
+      withMaxRetries(2);
+
+      var event = getEmptyOpenApiCoverageResponseEvent();
+
+      var exception = new IllegalArgumentException("thrown on purpose");
+      doThrow(exception)
+        .when(reportServiceMock)
+        .updateReportWithOpenApiCoverageResults(CALCULATION_ID, event);
+      doThrow(new IllegalStateException("the recording failed too"))
+        .when(reportServiceMock)
+        .recordDeliveryFailure(
+          eq(CALCULATION_ID),
+          any(OpenApiCoverageResponseEvent.class)
+        );
+
+      assertThatThrownBy(() ->
+        fixture.onOpenApiCoverageResponse(
+          getOpenApiCoverageResponseEventConsumerRecord(
+            event,
+            headersWithDeliveryAttempt(3)
+          )
+        )
+      ).isEqualTo(exception);
     }
 
     private void withValidOpenTelemetryContext() {
