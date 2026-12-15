@@ -6,6 +6,7 @@
 
 package io.github.bbortt.snow.white.microservices.report.coordinator.api.api.kafka.listener;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.badRequest;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
@@ -33,6 +34,8 @@ import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.InstanceOfAssertFactories.SET;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
@@ -63,21 +66,35 @@ import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.m
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository.ApiTestRepository;
 import io.github.bbortt.snow.white.microservices.report.coordinator.api.domain.repository.QualityGateReportRepository;
 import java.math.BigDecimal;
+import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.json.JsonMapper;
 
 class OpenApiResultListenerIT extends AbstractReportCoordinationServiceIT {
+
+  /**
+   * The configured retry count, which the {@code test} profile leaves at its default of two, plus
+   * the delivery those retries follow.
+   */
+  private static final int FINAL_DELIVERY_ATTEMPT = 3;
+
+  @Autowired
+  private OpenApiResultListener openApiResultListener;
 
   @Autowired
   private KafkaTemplate<
@@ -99,6 +116,9 @@ class OpenApiResultListenerIT extends AbstractReportCoordinationServiceIT {
 
   @Autowired
   private ReportCoordinationServiceProperties reportCoordinationServiceProperties;
+
+  @Autowired
+  private KafkaListenerEndpointRegistry kafkaListenerEndpointRegistry;
 
   @BeforeEach
   void beforeEachSetup() {
@@ -178,6 +198,154 @@ class OpenApiResultListenerIT extends AbstractReportCoordinationServiceIT {
         urlMatching("/api/rest/v1/quality-gates/" + qualityGateConfigName)
       )
     );
+  }
+
+  /**
+   * Invoked on the listener bean rather than through the broker, because what is under test is the
+   * transaction the bean is wrapped in rather than the redelivery that leads to the final attempt -
+   * which {@code OpenApiResultListenerUnitTest} already covers. Through a mock the recording is
+   * indistinguishable from a recording that is discarded; only a real transaction tells them apart.
+   */
+  @Test
+  @VerifiesSw(SwTraceables.SW_019_FINAL_DELIVERY_ATTEMPT_ABSORBS_FAILURE)
+  void finalDeliveryAttempt_whoseProcessingThrows_shouldPersistTheFailureItRecords() {
+    var calculationId = UUID.fromString("9c1f0b7e-4d2a-4a55-9f3b-2c6e8a1d4f70");
+    var qualityGateReport = persistInitialQualityGateReport(calculationId);
+
+    // Not a 404 and not a 5xx: the first is absorbed as a missing gate and the second is retried,
+    // while this reaches the listener as the plain RuntimeException the final-attempt branch is for.
+    qualityGateApi.register(
+      get(
+        urlEqualTo(
+          "/api/rest/v1/quality-gates/" +
+            qualityGateReport.getQualityGateConfigName()
+        )
+      ).willReturn(badRequest())
+    );
+
+    assertThatThrownBy(() ->
+      openApiResultListener.onOpenApiCoverageResponse(
+        consumerRecordOnDeliveryAttempt(
+          calculationId,
+          new OpenApiCoverageResponseEvent(
+            defaultApiInformation(),
+            Set.of(
+              new OpenApiTestResult(PATH_COVERAGE, ONE, Duration.ofMillis(1))
+            )
+          ),
+          FINAL_DELIVERY_ATTEMPT
+        )
+      )
+    ).isInstanceOf(RestClientResponseException.class);
+
+    assertThat(qualityGateReportRepository.findById(calculationId))
+      .isPresent()
+      .get()
+      .satisfies(
+        report ->
+          assertThat(report.getReportStatus()).isEqualTo(
+            FINISHED_EXCEPTIONALLY
+          ),
+        report ->
+          assertThat(report.getApiTests())
+            .hasSize(1)
+            .first()
+            .satisfies(
+              apiTest ->
+                assertThat(apiTest.getReportStatus()).isEqualTo(
+                  FINISHED_EXCEPTIONALLY
+                ),
+              apiTest -> assertThat(apiTest.getStackTrace()).isNotBlank()
+            )
+      );
+  }
+
+  /**
+   * The other half of the same transaction: a response that can never match is acknowledged, which
+   * it is not if the listener's own commit still has to answer for the attempt that threw.
+   */
+  @Test
+  @VerifiesSw(SwTraceables.SW_019_FINAL_DELIVERY_ATTEMPT_ABSORBS_FAILURE)
+  void responseNamingAnApiTheReportDoesNotContain_shouldBeAcknowledged() {
+    var calculationId = UUID.fromString("1b8d3c5a-6e47-4f92-8a03-5d7b9e2c4a16");
+    var qualityGateReport = persistInitialQualityGateReport(calculationId);
+
+    createQualityGateApiWiremockStub(
+      qualityGateReport.getQualityGateConfigName(),
+      PATH_COVERAGE
+    );
+
+    assertThatCode(() ->
+      openApiResultListener.onOpenApiCoverageResponse(
+        consumerRecordOnDeliveryAttempt(
+          calculationId,
+          new OpenApiCoverageResponseEvent(
+            ApiInformation.builder()
+              .serviceName("serviceName")
+              .apiName("anApiTheReportDoesNotContain")
+              .apiVersion("apiVersion")
+              .apiType(OPENAPI)
+              .build(),
+            Set.of(
+              new OpenApiTestResult(PATH_COVERAGE, ONE, Duration.ofMillis(1))
+            )
+          ),
+          1
+        )
+      )
+    ).doesNotThrowAnyException();
+
+    assertThat(qualityGateReportRepository.findById(calculationId))
+      .isPresent()
+      .get()
+      .extracting(QualityGateReport::getReportStatus)
+      .isEqualTo(qualityGateReport.getReportStatus());
+  }
+
+  /**
+   * The header the two tests above fabricate only stands in for a real one if the containers ask
+   * for it: Spring Kafka omits it unless a container opts in, and Spring Boot exposes no property
+   * for it. Without the opt-in every delivery arrives looking like the first, and the final-attempt
+   * branch those tests cover is unreachable in production.
+   */
+  @Test
+  @VerifiesSw(SwTraceables.SW_019_FINAL_DELIVERY_ATTEMPT_ABSORBS_FAILURE)
+  void listenerContainers_shouldRequestTheDeliveryAttemptHeader() {
+    assertThat(kafkaListenerEndpointRegistry.getListenerContainers())
+      .isNotEmpty()
+      .allSatisfy(container ->
+        assertThat(
+          container.getContainerProperties().isDeliveryAttemptHeader()
+        ).isTrue()
+      );
+  }
+
+  private ConsumerRecord<
+    String,
+    OpenApiCoverageResponseEvent
+  > consumerRecordOnDeliveryAttempt(
+    UUID calculationId,
+    OpenApiCoverageResponseEvent event,
+    int attempt
+  ) {
+    var consumerRecord = new ConsumerRecord<>(
+      reportCoordinationServiceProperties
+        .getOpenapiCalculationResponse()
+        .getTopic(),
+      0,
+      0L,
+      calculationId.toString(),
+      event
+    );
+
+    consumerRecord
+      .headers()
+      .add(
+        KafkaHeaders.DELIVERY_ATTEMPT,
+        ByteBuffer.allocate(4).putInt(attempt).array()
+      );
+
+    return consumerRecord;
   }
 
   @Test
