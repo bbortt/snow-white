@@ -453,7 +453,11 @@ jobs:
         with:
           if-no-files-found: error
           name: traces-${{ matrix.service }}
-          path: microservices/${{ matrix.service }}/target/otel-collector/traces.json
+          # The directory, not just traces.json: report-coordinator-api's collector also writes
+          # metrics.json, which is the only evidence behind that service's meter-export assertions
+          # and would otherwise die with the runner. Uploading the directory keeps traces.json at
+          # the artifact root, so the download-and-copy below is unaffected.
+          path: microservices/${{ matrix.service }}/target/otel-collector/
       - name: Export Docker Image
         run: |
           mkdir -p image-artifacts
