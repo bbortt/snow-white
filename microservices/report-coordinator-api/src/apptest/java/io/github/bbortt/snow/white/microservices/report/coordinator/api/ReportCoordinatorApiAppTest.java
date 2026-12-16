@@ -17,6 +17,8 @@ import static io.github.bbortt.snow.white.microservices.report.coordinator.api.C
 import static java.lang.Integer.parseInt;
 import static java.lang.System.getProperty;
 import static java.math.BigDecimal.valueOf;
+import static java.nio.file.Files.exists;
+import static java.nio.file.Files.writeString;
 import static java.time.Duration.ofSeconds;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -38,6 +40,7 @@ import io.github.bbortt.snow.white.commons.event.dto.ApiInformation;
 import io.github.bbortt.snow.white.commons.event.dto.OpenApiTestResult;
 import io.github.bbortt.snow.white.commons.quality.gate.ApiType;
 import io.github.bbortt.snow.white.commons.quality.gate.OpenApiCoverageCriteria;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
@@ -113,7 +116,17 @@ class ReportCoordinatorApiAppTest {
       .build();
 
   @BeforeAll
-  static void beforeAllSetup() {
+  static void beforeAllSetup() throws IOException {
+    // Truncated rather than deleted: the collector holds this file open, so an unlinked inode
+    // would take every later export with it and the metric assertions could never pass. Without
+    // this, a local re-run against an already-populated target directory satisfies them from the
+    // previous run's exports - green with the bridge switched off. CI starts from an empty
+    // workspace and never needed it, which is exactly why the gap would have gone unnoticed.
+    var exportedMetrics = exportedMetrics();
+    if (exists(exportedMetrics)) {
+      writeString(exportedMetrics, "");
+    }
+
     var httpEndpoint = getHttpEndpoint(
       getProperty("report-coordinator-api.host", "localhost"),
       parseInt(getProperty("report-coordinator-api.port", "8084"))
