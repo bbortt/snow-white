@@ -731,6 +731,12 @@
                       <OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS>
                         content-type
                       </OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS>
+                      <!--
+                        shouldExportItsOwnMetersToTheCollector waits for a real export, and the SDK's reader runs every 60s by default - longer than the test's patience and most of the suite's runtime. The neighbouring MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED is not the knob for this: no micrometer-registry-otlp is on the classpath, so that property configures nothing here, and the meters leave through the OpenTelemetry starter's own bridge on the SDK's periodic reader instead.
+                      -->
+                      <OTEL_METRIC_EXPORT_INTERVAL>
+                        2000
+                      </OTEL_METRIC_EXPORT_INTERVAL>
                       <SNOW_WHITE_REPORT_COORDINATOR_API_API-INDEX_BASE-URL>
                         http://wiremock:8080
                       </SNOW_WHITE_REPORT_COORDINATOR_API_API-INDEX_BASE-URL>

@@ -8,7 +8,7 @@ application code
 
 **Lens**: ARCH
 
-**Status**: planned
+**Status**: active
 
 **Description**
 Snow-White's domain metrics come from two mechanisms, and which one a metric uses is decided by

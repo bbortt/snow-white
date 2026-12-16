@@ -19,6 +19,7 @@ import static java.lang.System.getProperty;
 import static java.math.BigDecimal.valueOf;
 import static java.time.Duration.ofSeconds;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.citrusframework.actions.SendMessageAction.Builder.send;
 import static org.citrusframework.container.RepeatOnErrorUntilTrue.Builder.repeatOnError;
 import static org.springframework.http.HttpHeaders.LOCATION;
@@ -27,7 +28,9 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.OK;
 
+import clew.traceables.clew.ArchTraceables;
 import clew.traceables.clew.SwTraceables;
+import clew.traceables.clew.annotation.VerifiesArch;
 import clew.traceables.clew.annotation.VerifiesSw;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import io.github.bbortt.snow.white.commons.event.OpenApiCoverageResponseEvent;
@@ -35,6 +38,7 @@ import io.github.bbortt.snow.white.commons.event.dto.ApiInformation;
 import io.github.bbortt.snow.white.commons.event.dto.OpenApiTestResult;
 import io.github.bbortt.snow.white.commons.quality.gate.ApiType;
 import io.github.bbortt.snow.white.commons.quality.gate.OpenApiCoverageCriteria;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -683,6 +687,9 @@ class ReportCoordinatorApiAppTest {
   @Test
   @CitrusTest
   @VerifiesSw(SwTraceables.SW_018_STALE_REPORTS_TIME_OUT_NOT_DELETED)
+  @VerifiesArch(
+    ArchTraceables.ARCH_026_DURATIONS_DERIVED_FROM_SPANS_COUNTS_INSTRUMENTED
+  )
   void shouldTimeOutStaleReport(@CitrusResource TestCaseRunner testRunner) {
     var serviceName = "shouldTimeOutStaleReport-service";
     var apiName = "shouldTimeOutStaleReport-api";
@@ -743,6 +750,60 @@ class ReportCoordinatorApiAppTest {
             })
         )
     );
+
+    // The counter's arrival at the collector, which only this sweep can produce: registering it at
+    // startup gives Micrometer the meter, but with nothing recorded there is no data point to
+    // export. The gauge's half of the same anchor is in shouldExportItsOwnMetersToTheCollector.
+    await()
+      .atMost(ofSeconds(60))
+      .pollInterval(ofSeconds(1))
+      .untilAsserted(() ->
+        assertThat(exportedMetrics())
+          .content()
+          .contains("snow.white.report.timeouts")
+      );
+  }
+
+  /**
+   * The gauge is the one meter this service exports at rest, so it is the one a test can assert
+   * without driving traffic first.
+   * <p>
+   * This is the only check in this module that distinguishes a bridged {@code MeterRegistry} from
+   * an unbridged one: every unit and integration test here passes a registry of its own, so a
+   * service that registered its meters and exported none of them would satisfy all of them. The
+   * name is spelled out rather than read from the production constant on purpose - it is the
+   * operator-visible contract, and a test sharing the constant would follow a rename silently.
+   * <p>
+   * {@code snow.white.report.timeouts} is asserted by {@link #shouldTimeOutStaleReport} instead,
+   * where a sweep has moved it: a counter that nothing has incremented yet produces no data point
+   * to export, however early it was registered. Measured on this suite's own run, the gauge
+   * arrived 29s after the first metric batch of the service's startup and the counter only 52s
+   * later, immediately after that sweep.
+   */
+  @Test
+  @CitrusTest
+  @VerifiesArch(
+    ArchTraceables.ARCH_026_DURATIONS_DERIVED_FROM_SPANS_COUNTS_INSTRUMENTED
+  )
+  void shouldExportItsOwnMetersToTheCollector() {
+    // Polled rather than slept on: OTEL_METRIC_EXPORT_INTERVAL sets the floor, and the first
+    // export after startup is legitimately not the first one this file can hold.
+    await()
+      .atMost(ofSeconds(60))
+      .pollInterval(ofSeconds(1))
+      .untilAsserted(() ->
+        assertThat(exportedMetrics())
+          .content()
+          .contains("snow.white.report.backlog.age")
+      );
+  }
+
+  /**
+   * Written by the collector's {@code file/metrics} exporter, through the {@code /data} mount that
+   * {@code docker-compose-apptest.yaml} points at this module's target directory.
+   */
+  private static Path exportedMetrics() {
+    return Path.of("target", "otel-collector", "metrics.json");
   }
 
   /**
