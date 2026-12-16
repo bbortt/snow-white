@@ -15,10 +15,13 @@ import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathTemplate;
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.CitrusUtils.getHttpEndpoint;
 import static java.lang.Integer.parseInt;
+import static java.lang.Math.min;
 import static java.lang.System.getProperty;
 import static java.math.BigDecimal.valueOf;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.nio.file.Files.exists;
-import static java.nio.file.Files.writeString;
+import static java.nio.file.Files.readAllBytes;
+import static java.nio.file.Files.size;
 import static java.time.Duration.ofSeconds;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -92,6 +95,8 @@ class ReportCoordinatorApiAppTest {
   private static ReportApi reportApi;
   private static HousekeepingApi housekeepingApi;
 
+  private static long exportedMetricsBaseline;
+
   // JacksonJsonSerializer<T>.class erases to a raw Class<JacksonJsonSerializer>, which the
   // compiler no longer accepts as a Class<? extends Serializer<?>> since citrus 5.0.1.
   @SuppressWarnings("unchecked")
@@ -117,15 +122,19 @@ class ReportCoordinatorApiAppTest {
 
   @BeforeAll
   static void beforeAllSetup() throws IOException {
-    // Truncated rather than deleted: the collector holds this file open, so an unlinked inode
-    // would take every later export with it and the metric assertions could never pass. Without
-    // this, a local re-run against an already-populated target directory satisfies them from the
-    // previous run's exports - green with the bridge switched off. CI starts from an empty
-    // workspace and never needed it, which is exactly why the gap would have gone unnoticed.
-    var exportedMetrics = exportedMetrics();
-    if (exists(exportedMetrics)) {
-      writeString(exportedMetrics, "");
-    }
+    // Where the exported metrics had got to before this class ran, so the assertions below can
+    // ignore everything written earlier. Without a baseline a local re-run against an
+    // already-populated target directory is satisfied by the previous run's exports - green with
+    // the bridge switched off.
+    //
+    // Read rather than cleared, although clearing is the obvious move: the collector container
+    // runs as '0:0', so on a rootful Docker host it owns this file as root while Maven runs as an
+    // ordinary user, and truncating it would fail every test in this class with an
+    // AccessDeniedException. Rootless Docker maps container root onto the developer's own uid,
+    // which hides that difference locally.
+    exportedMetricsBaseline = exists(exportedMetrics())
+      ? size(exportedMetrics())
+      : 0L;
 
     var httpEndpoint = getHttpEndpoint(
       getProperty("report-coordinator-api.host", "localhost"),
@@ -771,9 +780,9 @@ class ReportCoordinatorApiAppTest {
       .atMost(ofSeconds(60))
       .pollInterval(ofSeconds(1))
       .untilAsserted(() ->
-        assertThat(exportedMetrics())
-          .content()
-          .contains("snow.white.report.timeouts")
+        assertThat(metricsExportedDuringThisRun()).contains(
+          "snow.white.report.timeouts"
+        )
       );
   }
 
@@ -805,9 +814,9 @@ class ReportCoordinatorApiAppTest {
       .atMost(ofSeconds(60))
       .pollInterval(ofSeconds(1))
       .untilAsserted(() ->
-        assertThat(exportedMetrics())
-          .content()
-          .contains("snow.white.report.backlog.age")
+        assertThat(metricsExportedDuringThisRun()).contains(
+          "snow.white.report.backlog.age"
+        )
       );
   }
 
@@ -817,6 +826,24 @@ class ReportCoordinatorApiAppTest {
    */
   private static Path exportedMetrics() {
     return Path.of("target", "otel-collector", "metrics.json");
+  }
+
+  /**
+   * Only what the collector has written since this class started, so no earlier run's file can
+   * satisfy a caller. Answers an empty string while the file does not exist yet, leaving the
+   * caller's own assertion to fail and be retried.
+   */
+  private static String metricsExportedDuringThisRun() throws IOException {
+    if (!exists(exportedMetrics())) {
+      return "";
+    }
+
+    var exported = readAllBytes(exportedMetrics());
+    // min(): the exporter rotates at 100 MB, and a rotation mid-run leaves the file shorter than
+    // the baseline taken before it.
+    var offset = (int) min(exportedMetricsBaseline, exported.length);
+
+    return new String(exported, offset, exported.length - offset, UTF_8);
   }
 
   /**
