@@ -17,9 +17,25 @@ exporters:
     rotation:
       max_megabytes: 100
       max_backups: 100
+  # A second file rather than a second exporter into the first: one file would interleave both
+  # signals, and an assertion on a metric name could then be satisfied by a span attribute that
+  # merely mentions it.
+  file/metrics:
+    path: /data/metrics.json
+    format: json
+    rotation:
+      max_megabytes: 100
+      max_backups: 100
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
       exporters: [debug/basic, file]
+    # ARCH-026 asks for proof that a code-instrumented meter reaches a collector, which is the one
+    # check that tells a bridged registry from an unbridged one. Without this pipeline the stack
+    # accepted the service's metrics on the OTLP receiver and dropped them, so nothing downstream
+    # could observe them.
+    metrics:
+      receivers: [otlp]
+      exporters: [debug/basic, file/metrics]
