@@ -15,7 +15,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathTemplate;
 import static io.github.bbortt.snow.white.microservices.report.coordinator.api.CitrusUtils.getHttpEndpoint;
 import static java.lang.Integer.parseInt;
-import static java.lang.Math.min;
 import static java.lang.System.getProperty;
 import static java.math.BigDecimal.valueOf;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -773,9 +772,11 @@ class ReportCoordinatorApiAppTest {
         )
     );
 
-    // The counter's arrival at the collector, which only this sweep can produce: registering it at
-    // startup gives Micrometer the meter, but with nothing recorded there is no data point to
-    // export. The gauge's half of the same anchor is in shouldExportItsOwnMetersToTheCollector.
+    // The counter's arrival at the collector, which needs a sweep that timed something out - not
+    // necessarily this one, since the baseline is per class and the apptest cutoff is two seconds.
+    // Registering the counter at startup gives Micrometer the meter, but with nothing recorded
+    // there is no data point to export, which is why this assertion lives behind a sweep at all.
+    // The gauge's half of the same anchor is in shouldExportItsOwnMetersToTheCollector.
     await()
       .atMost(ofSeconds(60))
       .pollInterval(ofSeconds(1))
@@ -830,18 +831,24 @@ class ReportCoordinatorApiAppTest {
 
   /**
    * Only what the collector has written since this class started, so no earlier run's file can
-   * satisfy a caller. Answers an empty string while the file does not exist yet, leaving the
-   * caller's own assertion to fail and be retried.
+   * satisfy a caller. Answers an empty string whenever it cannot be read - it does not exist yet,
+   * or it vanished under a rotation - leaving the caller's own assertion to fail and be retried,
+   * which is what a poll wants from both.
    */
-  private static String metricsExportedDuringThisRun() throws IOException {
-    if (!exists(exportedMetrics())) {
+  private static String metricsExportedDuringThisRun() {
+    byte[] exported;
+    try {
+      exported = readAllBytes(exportedMetrics());
+    } catch (IOException e) {
       return "";
     }
 
-    var exported = readAllBytes(exportedMetrics());
-    // min(): the exporter rotates at 100 MB, and a rotation mid-run leaves the file shorter than
-    // the baseline taken before it.
-    var offset = (int) min(exportedMetricsBaseline, exported.length);
+    // A file shorter than the baseline is a rotated one, whose every byte is new; clamping to its
+    // length instead would skip the whole of it and read a live export as absent.
+    var offset =
+      exported.length < exportedMetricsBaseline
+        ? 0
+        : (int) exportedMetricsBaseline;
 
     return new String(exported, offset, exported.length - offset, UTF_8);
   }
