@@ -173,6 +173,13 @@ updates:
           - 'version-update:semver-patch'
           - 'version-update:semver-minor'
           - 'version-update:semver-major'
+      # Hold until citrusframework ships swagger-core 3.0.0 compatible version.
+      # See: https://github.com/citrusframework/citrus/issues/2250
+      - dependency-name: 'org.citrusframework:*'
+        update-types:
+          - 'version-update:semver-patch'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-major'
   - package-ecosystem: 'gitsubmodule'
     directory: '/opentelemetry-proto'
     schedule:
