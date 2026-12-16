@@ -14,7 +14,8 @@
 
 name: snow-white
 version: 2.8.1-SNAPSHOT # x-release-please-version
-description: Read and act on Snow-White JUnit XML quality gate reports -- turn failing API coverage criteria into prioritized test improvements.
+description: Read and act on Snow-White JUnit XML quality gate reports -- turn
+  failing API coverage criteria into prioritized test improvements.
 author: Timon Borter
 license: PolyForm-Small-Business-1.0.0
 type: skill
@@ -25,3 +26,6 @@ targets:
   - claude
 
 includes: auto
+dependencies:
+  apm:
+    - microsoft/apm

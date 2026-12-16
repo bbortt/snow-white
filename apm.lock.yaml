@@ -1,6 +1,1391 @@
 lockfile_version: '1'
-dependencies: []
+dependencies:
+  - repo_url: microsoft/apm
+    name: apm
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.10.0
+    package_type: apm_package
+    content_hash: sha256:8caa58e95d58a86441678be713bfc2ddd5bf70d301c6452f0dcb3a6f0b05fea8
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-issue-accept
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-issue-accept
+    is_virtual: true
+    depth: 2
+    resolved_by: microsoft/apm
+    package_type: hybrid
+    deployed_files:
+      - .claude/skills/autopilot-issue-accept
+      - .claude/skills/autopilot-issue-accept/SKILL.md
+      - .claude/skills/autopilot-issue-accept/apm.yml
+    deployed_file_hashes:
+      .claude/skills/autopilot-issue-accept/SKILL.md: sha256:3387674ec37fe7e5c764ea9b1d10926cfec700cb0310f26a21f2d90fb6f268a8
+      .claude/skills/autopilot-issue-accept/apm.yml: sha256:6b5b15f65c6e6ec4a1099c70e5cdaab4059b6d9e656256e8077769ca47cd5497
+    content_hash: sha256:09023dc4d10e998cb8fae64f8497be24ffe1a4e9fd811b93382e288ecfc819ae
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-issue-delivery-scheduler
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-issue-delivery-scheduler
+    is_virtual: true
+    depth: 2
+    resolved_by: microsoft/apm
+    package_type: apm_package
+    deployed_files:
+      - .claude/skills/autopilot-issue-delivery-scheduler
+      - .claude/skills/autopilot-issue-delivery-scheduler/SKILL.md
+      - .claude/skills/autopilot-issue-delivery-scheduler/assets/fan-out-pool.md
+    deployed_file_hashes:
+      .claude/skills/autopilot-issue-delivery-scheduler/SKILL.md: sha256:7501aa448e7a9e861722f0634a72b44990d117df70050f0a2af4a75c222d8396
+      .claude/skills/autopilot-issue-delivery-scheduler/assets/fan-out-pool.md: sha256:a971df108f648c10d738a85204d6d34d81997b7002aa3951c70f110b255598ee
+    content_hash: sha256:1d52d0be28ecd5cc95e8d3bd40b59d8fc1bc4764658220510430cc1027522b34
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-issue-triage-scheduler
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-issue-triage-scheduler
+    is_virtual: true
+    depth: 2
+    resolved_by: microsoft/apm
+    package_type: apm_package
+    deployed_files:
+      - .claude/skills/autopilot-issue-triage-scheduler
+      - .claude/skills/autopilot-issue-triage-scheduler/SKILL.md
+      - .claude/skills/autopilot-issue-triage-scheduler/assets/fan-out-pool.md
+      - .claude/skills/autopilot-issue-triage-scheduler/assets/label-contract.json
+      - .claude/skills/autopilot-issue-triage-scheduler/scripts/fetch_queue.py
+      - .claude/skills/autopilot-issue-triage-scheduler/scripts/triage_state.py
+    deployed_file_hashes:
+      .claude/skills/autopilot-issue-triage-scheduler/SKILL.md: sha256:70c0189155b32a60cce674dd28a9699b533dff6964e35c183fa35f5fc092415f
+      .claude/skills/autopilot-issue-triage-scheduler/assets/fan-out-pool.md: sha256:b7c780cf9ec1d73ea5d4d8bc2cda031287aa2a478872339a3d6a8cc2cc329677
+      .claude/skills/autopilot-issue-triage-scheduler/assets/label-contract.json: sha256:5b9504214e95f9d9a9723dc12310a6c6f4f95d72654efc7aba94b1e1cd40231f
+      .claude/skills/autopilot-issue-triage-scheduler/scripts/fetch_queue.py: sha256:8b635d39c2e1eb9f87ea19a06d95f92421c651039282782840c32a9cb0450ca7
+      .claude/skills/autopilot-issue-triage-scheduler/scripts/triage_state.py: sha256:11d2cfe947ffb6785104f602a0c45ea23d80aab82cce7c2390fbc1f33e7e67ee
+    content_hash: sha256:08fb91761aa678e7a689ff24ed004eeadbe34a1c364384a46ee34c58aedb4c37
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-pr-merge-worker
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-pr-merge-worker
+    is_virtual: true
+    depth: 2
+    resolved_by: microsoft/apm
+    package_type: hybrid
+    deployed_files:
+      - .claude/skills/autopilot-pr-merge-worker
+      - .claude/skills/autopilot-pr-merge-worker/SKILL.md
+      - .claude/skills/autopilot-pr-merge-worker/apm.yml
+      - .claude/skills/autopilot-pr-merge-worker/assets/ci-recovery-checklist.md
+      - .claude/skills/autopilot-pr-merge-worker/assets/completion-schema.json
+      - .claude/skills/autopilot-pr-merge-worker/assets/conflict-resolution-prompt.md
+      - .claude/skills/autopilot-pr-merge-worker/assets/copilot-classification-prompt.md
+      - .claude/skills/autopilot-pr-merge-worker/assets/fold-vs-defer-rubric.md
+      - .claude/skills/autopilot-pr-merge-worker/assets/pr-comment-templates.md
+      - .claude/skills/autopilot-pr-merge-worker/assets/worker-prompt.md
+      - .claude/skills/autopilot-pr-merge-worker/references/mergeability-gate.md
+      - .claude/skills/autopilot-pr-merge-worker/scripts/owner_touch_gate.py
+    deployed_file_hashes:
+      .claude/skills/autopilot-pr-merge-worker/SKILL.md: sha256:b46089049ea07557cb021e39f7824472af7966c44f56c63bb2dc7632f3e9ca08
+      .claude/skills/autopilot-pr-merge-worker/apm.yml: sha256:e421410ed6fe9e77256036f998036bdad5b8706e1d185d8a0414d285f9f9cfa9
+      .claude/skills/autopilot-pr-merge-worker/assets/ci-recovery-checklist.md: sha256:99a56f316d6f8c859703e281d4c8177771e47d642dc098da0d8441813336d59b
+      .claude/skills/autopilot-pr-merge-worker/assets/completion-schema.json: sha256:6e0a06fa98f3e0544f5ebd6039da28f9cbdfeccd807565365b761265f8515a5c
+      .claude/skills/autopilot-pr-merge-worker/assets/conflict-resolution-prompt.md: sha256:0fa203cd3d38d6728556970bb750e62b10ee8f399bbff70ed1a58aa2caaa82d3
+      .claude/skills/autopilot-pr-merge-worker/assets/copilot-classification-prompt.md: sha256:911f8b2e2203d3847d08dbc52e34393b457c4d4b2486ea43847d609d092012ce
+      .claude/skills/autopilot-pr-merge-worker/assets/fold-vs-defer-rubric.md: sha256:a11249c76fa21a20c3c4f5e7757faab2df1e5baf4800aab367d59bee863a53e1
+      .claude/skills/autopilot-pr-merge-worker/assets/pr-comment-templates.md: sha256:9306b9342e6fcce0ec68c72663461972267228c44f69b893e0f1848cd5ce7aed
+      .claude/skills/autopilot-pr-merge-worker/assets/worker-prompt.md: sha256:58dadfede54a1d155b220e9a39f206912ee0261d16d0bdd59fc491757712483c
+      .claude/skills/autopilot-pr-merge-worker/references/mergeability-gate.md: sha256:156f5eaaf1494b1aa23b9ac65e73bd06b5e44312c3cff0ded3b1ac0442ebfff3
+      .claude/skills/autopilot-pr-merge-worker/scripts/owner_touch_gate.py: sha256:7cc26972deb8f44fb070c964ae28a289324ae5387a96bb442760fe0b2026f1e5
+    content_hash: sha256:1a62ec8fea2eb24e735f9f7e763d93789dfc62a19ab398903fd591d5d2e608ac
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-pr-review-scheduler
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-pr-review-scheduler
+    is_virtual: true
+    depth: 2
+    resolved_by: microsoft/apm
+    package_type: apm_package
+    deployed_files:
+      - .claude/skills/autopilot-pr-review-scheduler
+      - .claude/skills/autopilot-pr-review-scheduler/SKILL.md
+      - .claude/skills/autopilot-pr-review-scheduler/assets/fan-out-pool.md
+    deployed_file_hashes:
+      .claude/skills/autopilot-pr-review-scheduler/SKILL.md: sha256:2f3d2e905f2e38e8551a03918aedc68a78ce8a620a75630c52fc298d430d9cb9
+      .claude/skills/autopilot-pr-review-scheduler/assets/fan-out-pool.md: sha256:6c4c5802109cbbb76ecf28ab2299410f4f6f3f9dd9cb2586624c1783538d20a5
+    content_hash: sha256:a1d271110d4a000e25ff65ccd7b46c468c891f2a0820c859d45191463f8b8fb5
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-pr-triage-scheduler
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-pr-triage-scheduler
+    is_virtual: true
+    depth: 2
+    resolved_by: microsoft/apm
+    package_type: apm_package
+    deployed_files:
+      - .claude/skills/autopilot-pr-triage-scheduler
+      - .claude/skills/autopilot-pr-triage-scheduler/SKILL.md
+      - .claude/skills/autopilot-pr-triage-scheduler/assets/fan-out-pool.md
+      - .claude/skills/autopilot-pr-triage-scheduler/assets/label-contract.json
+      - .claude/skills/autopilot-pr-triage-scheduler/scripts/fetch_queue.py
+      - .claude/skills/autopilot-pr-triage-scheduler/scripts/triage_state.py
+    deployed_file_hashes:
+      .claude/skills/autopilot-pr-triage-scheduler/SKILL.md: sha256:6b1eedeb452b4af4c1a43fe94e7dded7e2893ba16da3f727669fa2891d02d075
+      .claude/skills/autopilot-pr-triage-scheduler/assets/fan-out-pool.md: sha256:c6c997d5bc1a941b10afafd35b06313b2ed34d7d484a29b82680019ec97e160d
+      .claude/skills/autopilot-pr-triage-scheduler/assets/label-contract.json: sha256:5b9504214e95f9d9a9723dc12310a6c6f4f95d72654efc7aba94b1e1cd40231f
+      .claude/skills/autopilot-pr-triage-scheduler/scripts/fetch_queue.py: sha256:8b635d39c2e1eb9f87ea19a06d95f92421c651039282782840c32a9cb0450ca7
+      .claude/skills/autopilot-pr-triage-scheduler/scripts/triage_state.py: sha256:11d2cfe947ffb6785104f602a0c45ea23d80aab82cce7c2390fbc1f33e7e67ee
+    content_hash: sha256:a7e69cd6e2c9fb4e38ea4b8826c5caa2e2b7b7895691e5a8ab4c000c510e0468
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-comment
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-comment
+    is_virtual: true
+    depth: 3
+    resolved_by: microsoft/apm
+    package_type: hybrid
+    deployed_files:
+      - .claude/skills/autopilot-comment
+      - .claude/skills/autopilot-comment/SKILL.md
+      - .claude/skills/autopilot-comment/apm.yml
+    deployed_file_hashes:
+      .claude/skills/autopilot-comment/SKILL.md: sha256:8707dbc45d8327dceab976f12008fe8384854c9fddf1b399c175d87e74041339
+      .claude/skills/autopilot-comment/apm.yml: sha256:2cf7614f8a5629f2acb49d9ddd1599ae39efa1c53cb1cb327dcc8a3a06a177e3
+    content_hash: sha256:edf0cc37c53511b0ea3498fb9940a9d84e6e93e962537aa1fd2a4d724d83ccb8
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-issue-delivery-worker
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-issue-delivery-worker
+    is_virtual: true
+    depth: 3
+    resolved_by: microsoft/apm
+    package_type: apm_package
+    deployed_files:
+      - .claude/skills/autopilot-issue-delivery-worker
+      - .claude/skills/autopilot-issue-delivery-worker/SKILL.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/acceptance-observer.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/autopilot-triage-schema.json
+      - .claude/skills/autopilot-issue-delivery-worker/assets/confidence-gate-rubric.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/final-report-template.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/fix-prompt.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/ground-truth-table.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/ideate-prompt.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/implement-bug.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/implement-docs.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/implement-feature.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/implement-refactor.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/model-routing.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/plan-panel-prompt.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/plan-schema.json
+      - .claude/skills/autopilot-issue-delivery-worker/assets/solution-pipeline-prompt.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/strategic-alignment-prompt.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/task-implement-prompt.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/triage-digest-template.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/triage-prompt.md
+      - .claude/skills/autopilot-issue-delivery-worker/assets/verdict-schema.json
+      - .claude/skills/autopilot-issue-delivery-worker/assets/wave-gate-rubric.md
+      - .claude/skills/autopilot-issue-delivery-worker/references/strategic-alignment-gate.md
+    deployed_file_hashes:
+      .claude/skills/autopilot-issue-delivery-worker/SKILL.md: sha256:e77063ca80cfc5a8d1a06823dd5480098c0b9885f2c61919f2416f372a664f9d
+      .claude/skills/autopilot-issue-delivery-worker/assets/acceptance-observer.md: sha256:6dad4abe396bff62d755322258ac014ff6175768dc91e178348a851cd4e2c3a3
+      .claude/skills/autopilot-issue-delivery-worker/assets/autopilot-triage-schema.json: sha256:8b36b127ec4906fac50fedaeeb9fc75106be89cdb73605c39aca08f2366b73ab
+      .claude/skills/autopilot-issue-delivery-worker/assets/confidence-gate-rubric.md: sha256:9c33253d0bdc0bef86be54c53cdab566e767b7aca8b3c4ac92a11225a84c755b
+      .claude/skills/autopilot-issue-delivery-worker/assets/final-report-template.md: sha256:770edb0abee803a329262faedb0a3339c7c75565a25658e3b4e9d3ca2445194a
+      .claude/skills/autopilot-issue-delivery-worker/assets/fix-prompt.md: sha256:495efd7f4d68bf8dc9d15bfaaac1dfe1e44155b1534b0051338a2644e8f0b52e
+      .claude/skills/autopilot-issue-delivery-worker/assets/ground-truth-table.md: sha256:c767ecc1d1477586c49680f504cb75f1917d63f27e78472930faebfb47de1c0b
+      .claude/skills/autopilot-issue-delivery-worker/assets/ideate-prompt.md: sha256:abab1a5e2a765229d1cdd215b90c57036cdb4b2764866b68399eb81a51362ddc
+      .claude/skills/autopilot-issue-delivery-worker/assets/implement-bug.md: sha256:650e1c70fe456ac51347311c6d19a4a9e7ee195f0793a97947e4561cc63b8d71
+      .claude/skills/autopilot-issue-delivery-worker/assets/implement-docs.md: sha256:81f2f9b617587df4a6f422838b05c63a5e05e0c8afd6d80952a9aa5cdad88b5a
+      .claude/skills/autopilot-issue-delivery-worker/assets/implement-feature.md: sha256:8faa7e89e7fab9a5c0cdedf7c27e976542643e3447b79560c6ccc26423cfd34b
+      .claude/skills/autopilot-issue-delivery-worker/assets/implement-refactor.md: sha256:5175ea7edefdaaf787d1701ba6f7fce8433d04134718d9a6445ca524ececa3bc
+      .claude/skills/autopilot-issue-delivery-worker/assets/model-routing.md: sha256:14c80e3795a387615248b63784997a2fe97948ab0b7a4ae12f02d2142b8cbce6
+      .claude/skills/autopilot-issue-delivery-worker/assets/plan-panel-prompt.md: sha256:cfdff5bbf2c6ff662187bef9d107e483d8e6f056be99970a7c1bf2480bc35fbd
+      .claude/skills/autopilot-issue-delivery-worker/assets/plan-schema.json: sha256:f766382fbac2a2b99c0dad1d0327659103c4482cc155854ea7ef2e3c82fce8f2
+      .claude/skills/autopilot-issue-delivery-worker/assets/solution-pipeline-prompt.md: sha256:9f846bbf36c4738735e3fc82234de61c135c4e69d17a3166234f94e2066cb32b
+      .claude/skills/autopilot-issue-delivery-worker/assets/strategic-alignment-prompt.md: sha256:1c48fa9103d47f3673938acda1988d8c55adc5bb888a74cda8d7a60e69c004f9
+      .claude/skills/autopilot-issue-delivery-worker/assets/task-implement-prompt.md: sha256:9194690564fdd78e5e6ab337b700a202484b838d82798c4d5e9a771619afc6e1
+      .claude/skills/autopilot-issue-delivery-worker/assets/triage-digest-template.md: sha256:c404d45be5629bf197b1d6ed30fa1224d0b4bc3dd352019e6b27c0bda4fe6d78
+      .claude/skills/autopilot-issue-delivery-worker/assets/triage-prompt.md: sha256:890bfb20d18bb93f83ece7f2b9ea7ccfcbf2bc5aa3e030e61fa92dddeb3654a8
+      .claude/skills/autopilot-issue-delivery-worker/assets/verdict-schema.json: sha256:1ee856daff1912d38d76c7f01509c69654327355db7a7b1a2f31c8d61059f694
+      .claude/skills/autopilot-issue-delivery-worker/assets/wave-gate-rubric.md: sha256:a8bf5270c8d63c1d9ffcf0b3f18ba22d591b062e7b969982320150986ab211cd
+      .claude/skills/autopilot-issue-delivery-worker/references/strategic-alignment-gate.md: sha256:17c872d668907fbee8fb1069244e5ac893dffdc1c5a36f898b7aee76397e91c8
+    content_hash: sha256:719dbbe391f71a221087532390a723f63635e06db28fe28123f8c807b98b94e3
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-issue-triage-worker
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-issue-triage-worker
+    is_virtual: true
+    depth: 3
+    resolved_by: microsoft/apm
+    package_type: hybrid
+    deployed_files:
+      - .claude/skills/autopilot-issue-triage-worker
+      - .claude/skills/autopilot-issue-triage-worker/SKILL.md
+      - .claude/skills/autopilot-issue-triage-worker/apm.yml
+      - .claude/skills/autopilot-issue-triage-worker/assets/label-contract.json
+      - .claude/skills/autopilot-issue-triage-worker/assets/triage-template.md
+      - .claude/skills/autopilot-issue-triage-worker/scripts/check_required_agents.py
+    deployed_file_hashes:
+      .claude/skills/autopilot-issue-triage-worker/SKILL.md: sha256:1f83753a8c3b5938f81cabe3dc62d5c74f9feb78d8d3afea079b9b54cdb3c98c
+      .claude/skills/autopilot-issue-triage-worker/apm.yml: sha256:6a1d75dbe58a16fc7e6076eb41a262cb79a9ef53177a4913660b82dc31e307b6
+      .claude/skills/autopilot-issue-triage-worker/assets/label-contract.json: sha256:5b9504214e95f9d9a9723dc12310a6c6f4f95d72654efc7aba94b1e1cd40231f
+      .claude/skills/autopilot-issue-triage-worker/assets/triage-template.md: sha256:505346e9bd7adbea8c360df737ef9c7360a83d8f2bfea6058c8eb4f72422e8a5
+      .claude/skills/autopilot-issue-triage-worker/scripts/check_required_agents.py: sha256:5b393ee410b144838b10d0909beb61baf3d43192b10966eafb3d3a3ad65035b6
+    content_hash: sha256:e73905e4022ad589c49ac787ae6814291931582e1cbcab4b499b5ccbe4bde1df
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-pr-review-worker
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-pr-review-worker
+    is_virtual: true
+    depth: 3
+    resolved_by: microsoft/apm
+    package_type: hybrid
+    deployed_files:
+      - .claude/skills/autopilot-pr-review-worker
+      - .claude/skills/autopilot-pr-review-worker/SKILL.md
+      - .claude/skills/autopilot-pr-review-worker/apm.yml
+      - .claude/skills/autopilot-pr-review-worker/assets/ceo-return-schema.json
+      - .claude/skills/autopilot-pr-review-worker/assets/panel-mode.md
+      - .claude/skills/autopilot-pr-review-worker/assets/panelist-return-schema.json
+      - .claude/skills/autopilot-pr-review-worker/assets/recommendation-template.md
+      - .claude/skills/autopilot-pr-review-worker/assets/shared-brief.example.json
+      - .claude/skills/autopilot-pr-review-worker/evals/README.md
+      - .claude/skills/autopilot-pr-review-worker/evals/fixtures/01-ship-now-pr1084-shape.json
+      - .claude/skills/autopilot-pr-review-worker/evals/fixtures/01-ship-now-pr1084-shape.rendered.md
+      - .claude/skills/autopilot-pr-review-worker/evals/fixtures/02-needs-rework-shape.json
+      - .claude/skills/autopilot-pr-review-worker/evals/fixtures/02-needs-rework-shape.rendered.md
+      - .claude/skills/autopilot-pr-review-worker/evals/fixtures/03-panel-mode-walkthrough.md
+      - .claude/skills/autopilot-pr-review-worker/evals/render_eval.py
+      - .claude/skills/autopilot-pr-review-worker/evals/roster-cases.json
+      - .claude/skills/autopilot-pr-review-worker/evals/roster_eval.py
+      - .claude/skills/autopilot-pr-review-worker/evals/trigger-evals.json
+      - .claude/skills/autopilot-pr-review-worker/scripts/check_required_agents.py
+    deployed_file_hashes:
+      .claude/skills/autopilot-pr-review-worker/SKILL.md: sha256:9a3d8de1135b7cc2fa2e8ab95683b7b0e0481a10a516f794d5e43041649e1ce9
+      .claude/skills/autopilot-pr-review-worker/apm.yml: sha256:9af47f3903be23621b93f8892a2918a83b32bab24756243a43592e60f111c09e
+      .claude/skills/autopilot-pr-review-worker/assets/ceo-return-schema.json: sha256:30e38bcb18cfdca8d5d56b384febf84e726e7376872d75e194277d3e1cb12293
+      .claude/skills/autopilot-pr-review-worker/assets/panel-mode.md: sha256:b222c0914f5eee985c74c56abb0d3028e92e5b5704872a99a4234fe839dca143
+      .claude/skills/autopilot-pr-review-worker/assets/panelist-return-schema.json: sha256:6a6e9a3d4914be3c4c9635d534138cb078da366733d49eccb54bc9faddfe846b
+      .claude/skills/autopilot-pr-review-worker/assets/recommendation-template.md: sha256:d4f488c0c4b57cebe7d28102c9cdc90ded9e2cd8af6956a473a27f8b9e21cced
+      .claude/skills/autopilot-pr-review-worker/assets/shared-brief.example.json: sha256:ed29ab0264be660d1796d19b2c51aa974879743d1b5617afb86e1b7705a241f8
+      .claude/skills/autopilot-pr-review-worker/evals/README.md: sha256:64f63f20aefeb2e864e15311567124400189c6d2e004aea676a6e674ac41bba8
+      .claude/skills/autopilot-pr-review-worker/evals/fixtures/01-ship-now-pr1084-shape.json: sha256:108fc261680f17bdade3e2bdf8e64fc908d16a37ec9c29c53169b394530bdd67
+      .claude/skills/autopilot-pr-review-worker/evals/fixtures/01-ship-now-pr1084-shape.rendered.md: sha256:ca1fdd3cd24e0fd8ec15b37690c597921ebf1c872270166edb2727d54ee155d8
+      .claude/skills/autopilot-pr-review-worker/evals/fixtures/02-needs-rework-shape.json: sha256:f1d7652aa514aac3e662a84d08301cf22d30a0eabeedaeb481548a7bcb61436a
+      .claude/skills/autopilot-pr-review-worker/evals/fixtures/02-needs-rework-shape.rendered.md: sha256:1a419f7ffbd3c8b3921c64f8e154002f1cc7f4d9482bdcc33f810ce3c810da85
+      .claude/skills/autopilot-pr-review-worker/evals/fixtures/03-panel-mode-walkthrough.md: sha256:9e3fc8202d028967028645df6a7526d18d97a55952da81a217b6adeb7059f369
+      .claude/skills/autopilot-pr-review-worker/evals/render_eval.py: sha256:690baf6267775077ad011b98839eda1001e207bbae78a7a8454c4d39bb8a2864
+      .claude/skills/autopilot-pr-review-worker/evals/roster-cases.json: sha256:ce67cff7b23f6d88b60c91e147e2cc1a5aaa79e98bb7b7e3fd24ffc0d6e7c29d
+      .claude/skills/autopilot-pr-review-worker/evals/roster_eval.py: sha256:7b46f5ec4f4281d80edd0b7160c09de15f2faf5af4c323b8bb9a0334ddd440ad
+      .claude/skills/autopilot-pr-review-worker/evals/trigger-evals.json: sha256:76d6da23bde1c6b6f0b0bf883ba8b5bf065f0db73f69182cfd98449716bc0d84
+      .claude/skills/autopilot-pr-review-worker/scripts/check_required_agents.py: sha256:5b393ee410b144838b10d0909beb61baf3d43192b10966eafb3d3a3ad65035b6
+    content_hash: sha256:c92b02eb75d9529ced91e643c28f554d438e5ad64c4571a392c391fc58394c80
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: autopilot-pr-triage-worker
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/autopilot/autopilot-pr-triage-worker
+    is_virtual: true
+    depth: 3
+    resolved_by: microsoft/apm
+    package_type: apm_package
+    deployed_files:
+      - .claude/skills/autopilot-pr-triage-worker
+      - .claude/skills/autopilot-pr-triage-worker/SKILL.md
+      - .claude/skills/autopilot-pr-triage-worker/assets/label-contract.json
+      - .claude/skills/autopilot-pr-triage-worker/assets/pr-triage-template.md
+    deployed_file_hashes:
+      .claude/skills/autopilot-pr-triage-worker/SKILL.md: sha256:43215045783d95b52c3dbc9f1e73379ba779ed0ffc659cf13ea5a9a766d6086a
+      .claude/skills/autopilot-pr-triage-worker/assets/label-contract.json: sha256:5b9504214e95f9d9a9723dc12310a6c6f4f95d72654efc7aba94b1e1cd40231f
+      .claude/skills/autopilot-pr-triage-worker/assets/pr-triage-template.md: sha256:d00bf53449247b943a670fdebe165c9a6a34d55f957f77a860b3e42ebdadfb75
+    content_hash: sha256:4d3d19f957ff9360be239ccdef1f835b8c4e64130850c0c7cd1b24033d0ff8ec
+    declared_license: Apache-2.0
+  - repo_url: microsoft/apm
+    name: pr-description-skill
+    host: github.com
+    resolved_commit: c22c452f33dd8452e24764d85b7d4b41cba848bc
+    version: 0.1.0
+    virtual_path: packages/pr-description-skill
+    is_virtual: true
+    depth: 3
+    resolved_by: microsoft/apm
+    package_type: hybrid
+    deployed_files:
+      - .claude/skills/pr-description-skill
+      - .claude/skills/pr-description-skill/SKILL.md
+      - .claude/skills/pr-description-skill/apm.yml
+      - .claude/skills/pr-description-skill/assets/mermaid-conventions.md
+      - .claude/skills/pr-description-skill/assets/pr-body-template.md
+      - .claude/skills/pr-description-skill/assets/scenario-evidence-rubric.md
+      - .claude/skills/pr-description-skill/assets/section-rubric.md
+      - .claude/skills/pr-description-skill/evals/.gitignore
+      - .claude/skills/pr-description-skill/evals/README.md
+      - .claude/skills/pr-description-skill/evals/content/auth-refactor.json
+      - .claude/skills/pr-description-skill/evals/content/dep-bump.json
+      - .claude/skills/pr-description-skill/evals/content/docs-only.json
+      - .claude/skills/pr-description-skill/evals/evals.json
+      - .claude/skills/pr-description-skill/evals/fixtures/auth-refactor__with_skill.md
+      - .claude/skills/pr-description-skill/evals/fixtures/auth-refactor__without_skill.md
+      - .claude/skills/pr-description-skill/evals/fixtures/dep-bump__with_skill.md
+      - .claude/skills/pr-description-skill/evals/fixtures/dep-bump__without_skill.md
+      - .claude/skills/pr-description-skill/evals/fixtures/docs-only__with_skill.md
+      - .claude/skills/pr-description-skill/evals/fixtures/docs-only__without_skill.md
+      - .claude/skills/pr-description-skill/evals/results/.gitkeep
+      - .claude/skills/pr-description-skill/evals/triggers.json
+      - .claude/skills/pr-description-skill/scripts/run_evals.py
+    deployed_file_hashes:
+      .claude/skills/pr-description-skill/SKILL.md: sha256:aca4d746c7c21be939ee0d84eeb180bdbcfd21c9b99b8ad31a4f9106cbaac7ae
+      .claude/skills/pr-description-skill/apm.yml: sha256:b1b14312551ef99f23742f4a57a1351abc69dde2af084b864246c80edb8df9b2
+      .claude/skills/pr-description-skill/assets/mermaid-conventions.md: sha256:3d9c7adf95d40db00833ec087d699a7d04b3d799e9b9d07271cf2ae7d51524ca
+      .claude/skills/pr-description-skill/assets/pr-body-template.md: sha256:f8349ee0ffecb420863fc3d771efcceb4bcf8a53c17d4a197a87976999d2468e
+      .claude/skills/pr-description-skill/assets/scenario-evidence-rubric.md: sha256:bbb386b6f48974bbb78a380fd4674ed7a3a81810a6c2136e30c80158153596ae
+      .claude/skills/pr-description-skill/assets/section-rubric.md: sha256:313da11153811e5807027c6a252a3175cf6cfa52b0cfbcd22ec3b674568290c6
+      .claude/skills/pr-description-skill/evals/.gitignore: sha256:dc810cf3561d22d2d47b89fd0697de46aff0068819b3514577842cb2a2a1c332
+      .claude/skills/pr-description-skill/evals/README.md: sha256:92b4529515917d25cbf5e597d1d46751e602dd4eb80be20a97ac81597f410cd0
+      .claude/skills/pr-description-skill/evals/content/auth-refactor.json: sha256:86791ada2f4983fde709237eaae9ef9c5a0f87a28f14e8b0f26b4b7e5b0e73c9
+      .claude/skills/pr-description-skill/evals/content/dep-bump.json: sha256:5136278ecf83a6c3a618176810ef62634cc988527dcdb8bd343ae83278f9e1d7
+      .claude/skills/pr-description-skill/evals/content/docs-only.json: sha256:78a6f98f939b1b8e0efa1b67a57a4b9008ddffd3b4f02fbde4f9843c4f29b39a
+      .claude/skills/pr-description-skill/evals/evals.json: sha256:1d137370f60955469a089a7ef085371aa14bbb74a80675957f4d6e0a694252cc
+      .claude/skills/pr-description-skill/evals/fixtures/auth-refactor__with_skill.md: sha256:b5ebacb04c4ace19e0d634e9b9104ef70b72330afb9f29ac0de07a03f1e78628
+      .claude/skills/pr-description-skill/evals/fixtures/auth-refactor__without_skill.md: sha256:81c42403d4f1406ba2689106bb6e1cdf0a74f1921681f6e096cefac0c46efd46
+      .claude/skills/pr-description-skill/evals/fixtures/dep-bump__with_skill.md: sha256:60df233958541ed42b94c1751a3d2d99324ec83f263fa0becc3abcb4a682ee91
+      .claude/skills/pr-description-skill/evals/fixtures/dep-bump__without_skill.md: sha256:1410a89d81b6745d14242181197d2d05ec5aba5078f1ad3ae702e3341a3fc798
+      .claude/skills/pr-description-skill/evals/fixtures/docs-only__with_skill.md: sha256:e4ca53c7dc8c8a65f4945e2e4e4cc878b433c5662d13c5b613d957d6d505029c
+      .claude/skills/pr-description-skill/evals/fixtures/docs-only__without_skill.md: sha256:7e790d6711b8a33702c6bf0f7486e1928c58c60b4dad0a998c570a07d6a05fec
+      .claude/skills/pr-description-skill/evals/results/.gitkeep: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      .claude/skills/pr-description-skill/evals/triggers.json: sha256:6762c7f071195491700cc59ce5329ff185b0493682c93efdcf01db8fb522bbe4
+      .claude/skills/pr-description-skill/scripts/run_evals.py: sha256:a1792f8cb95b4fb37a4133af079908e2a3b5643c1a81d97e4dcda399bac069a2
+    content_hash: sha256:52c9cd1c9fda56b6ee87022150658be68d2c8b89b36764a35a8b2896bfd03efd
+    declared_license: Apache-2.0
 deployments:
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-comment
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-comment
+    active_owner: microsoft/apm/packages/autopilot/autopilot-comment
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-comment/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-comment
+    active_owner: microsoft/apm/packages/autopilot/autopilot-comment
+    content_hash: sha256:8707dbc45d8327dceab976f12008fe8384854c9fddf1b399c175d87e74041339
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-comment/apm.yml
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-comment
+    active_owner: microsoft/apm/packages/autopilot/autopilot-comment
+    content_hash: sha256:2cf7614f8a5629f2acb49d9ddd1599ae39efa1c53cb1cb327dcc8a3a06a177e3
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-accept
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-accept
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-accept
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-accept/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-accept
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-accept
+    content_hash: sha256:3387674ec37fe7e5c764ea9b1d10926cfec700cb0310f26a21f2d90fb6f268a8
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-accept/apm.yml
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-accept
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-accept
+    content_hash: sha256:6b5b15f65c6e6ec4a1099c70e5cdaab4059b6d9e656256e8077769ca47cd5497
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-scheduler
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-scheduler
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-scheduler/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-scheduler
+    content_hash: sha256:7501aa448e7a9e861722f0634a72b44990d117df70050f0a2af4a75c222d8396
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-scheduler/assets/fan-out-pool.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-scheduler
+    content_hash: sha256:a971df108f648c10d738a85204d6d34d81997b7002aa3951c70f110b255598ee
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:e77063ca80cfc5a8d1a06823dd5480098c0b9885f2c61919f2416f372a664f9d
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/acceptance-observer.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:6dad4abe396bff62d755322258ac014ff6175768dc91e178348a851cd4e2c3a3
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/autopilot-triage-schema.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:8b36b127ec4906fac50fedaeeb9fc75106be89cdb73605c39aca08f2366b73ab
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/confidence-gate-rubric.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:9c33253d0bdc0bef86be54c53cdab566e767b7aca8b3c4ac92a11225a84c755b
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/final-report-template.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:770edb0abee803a329262faedb0a3339c7c75565a25658e3b4e9d3ca2445194a
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/fix-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:495efd7f4d68bf8dc9d15bfaaac1dfe1e44155b1534b0051338a2644e8f0b52e
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/ground-truth-table.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:c767ecc1d1477586c49680f504cb75f1917d63f27e78472930faebfb47de1c0b
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/ideate-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:abab1a5e2a765229d1cdd215b90c57036cdb4b2764866b68399eb81a51362ddc
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/implement-bug.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:650e1c70fe456ac51347311c6d19a4a9e7ee195f0793a97947e4561cc63b8d71
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/implement-docs.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:81f2f9b617587df4a6f422838b05c63a5e05e0c8afd6d80952a9aa5cdad88b5a
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/implement-feature.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:8faa7e89e7fab9a5c0cdedf7c27e976542643e3447b79560c6ccc26423cfd34b
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/implement-refactor.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:5175ea7edefdaaf787d1701ba6f7fce8433d04134718d9a6445ca524ececa3bc
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/model-routing.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:14c80e3795a387615248b63784997a2fe97948ab0b7a4ae12f02d2142b8cbce6
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/plan-panel-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:cfdff5bbf2c6ff662187bef9d107e483d8e6f056be99970a7c1bf2480bc35fbd
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/plan-schema.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:f766382fbac2a2b99c0dad1d0327659103c4482cc155854ea7ef2e3c82fce8f2
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/solution-pipeline-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:9f846bbf36c4738735e3fc82234de61c135c4e69d17a3166234f94e2066cb32b
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/strategic-alignment-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:1c48fa9103d47f3673938acda1988d8c55adc5bb888a74cda8d7a60e69c004f9
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/task-implement-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:9194690564fdd78e5e6ab337b700a202484b838d82798c4d5e9a771619afc6e1
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/triage-digest-template.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:c404d45be5629bf197b1d6ed30fa1224d0b4bc3dd352019e6b27c0bda4fe6d78
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/triage-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:890bfb20d18bb93f83ece7f2b9ea7ccfcbf2bc5aa3e030e61fa92dddeb3654a8
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/verdict-schema.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:1ee856daff1912d38d76c7f01509c69654327355db7a7b1a2f31c8d61059f694
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/assets/wave-gate-rubric.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:a8bf5270c8d63c1d9ffcf0b3f18ba22d591b062e7b969982320150986ab211cd
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-delivery-worker/references/strategic-alignment-gate.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-delivery-worker
+    content_hash: sha256:17c872d668907fbee8fb1069244e5ac893dffdc1c5a36f898b7aee76397e91c8
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-scheduler
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-scheduler/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    content_hash: sha256:70c0189155b32a60cce674dd28a9699b533dff6964e35c183fa35f5fc092415f
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-scheduler/assets/fan-out-pool.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    content_hash: sha256:b7c780cf9ec1d73ea5d4d8bc2cda031287aa2a478872339a3d6a8cc2cc329677
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-scheduler/assets/label-contract.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    content_hash: sha256:5b9504214e95f9d9a9723dc12310a6c6f4f95d72654efc7aba94b1e1cd40231f
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-scheduler/scripts/fetch_queue.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    content_hash: sha256:8b635d39c2e1eb9f87ea19a06d95f92421c651039282782840c32a9cb0450ca7
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-scheduler/scripts/triage_state.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-scheduler
+    content_hash: sha256:11d2cfe947ffb6785104f602a0c45ea23d80aab82cce7c2390fbc1f33e7e67ee
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-worker
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-worker/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    content_hash: sha256:1f83753a8c3b5938f81cabe3dc62d5c74f9feb78d8d3afea079b9b54cdb3c98c
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-worker/apm.yml
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    content_hash: sha256:6a1d75dbe58a16fc7e6076eb41a262cb79a9ef53177a4913660b82dc31e307b6
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-worker/assets/label-contract.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    content_hash: sha256:5b9504214e95f9d9a9723dc12310a6c6f4f95d72654efc7aba94b1e1cd40231f
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-worker/assets/triage-template.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    content_hash: sha256:505346e9bd7adbea8c360df737ef9c7360a83d8f2bfea6058c8eb4f72422e8a5
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-issue-triage-worker/scripts/check_required_agents.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-issue-triage-worker
+    content_hash: sha256:5b393ee410b144838b10d0909beb61baf3d43192b10966eafb3d3a3ad65035b6
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:b46089049ea07557cb021e39f7824472af7966c44f56c63bb2dc7632f3e9ca08
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/apm.yml
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:e421410ed6fe9e77256036f998036bdad5b8706e1d185d8a0414d285f9f9cfa9
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/assets/ci-recovery-checklist.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:99a56f316d6f8c859703e281d4c8177771e47d642dc098da0d8441813336d59b
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/assets/completion-schema.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:6e0a06fa98f3e0544f5ebd6039da28f9cbdfeccd807565365b761265f8515a5c
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/assets/conflict-resolution-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:0fa203cd3d38d6728556970bb750e62b10ee8f399bbff70ed1a58aa2caaa82d3
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/assets/copilot-classification-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:911f8b2e2203d3847d08dbc52e34393b457c4d4b2486ea43847d609d092012ce
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/assets/fold-vs-defer-rubric.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:a11249c76fa21a20c3c4f5e7757faab2df1e5baf4800aab367d59bee863a53e1
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/assets/pr-comment-templates.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:9306b9342e6fcce0ec68c72663461972267228c44f69b893e0f1848cd5ce7aed
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/assets/worker-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:58dadfede54a1d155b220e9a39f206912ee0261d16d0bdd59fc491757712483c
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/references/mergeability-gate.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:156f5eaaf1494b1aa23b9ac65e73bd06b5e44312c3cff0ded3b1ac0442ebfff3
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-merge-worker/scripts/owner_touch_gate.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-merge-worker
+    content_hash: sha256:7cc26972deb8f44fb070c964ae28a289324ae5387a96bb442760fe0b2026f1e5
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-scheduler
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-scheduler
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-scheduler/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-scheduler
+    content_hash: sha256:2f3d2e905f2e38e8551a03918aedc68a78ce8a620a75630c52fc298d430d9cb9
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-scheduler/assets/fan-out-pool.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-scheduler
+    content_hash: sha256:6c4c5802109cbbb76ecf28ab2299410f4f6f3f9dd9cb2586624c1783538d20a5
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:9a3d8de1135b7cc2fa2e8ab95683b7b0e0481a10a516f794d5e43041649e1ce9
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/apm.yml
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:9af47f3903be23621b93f8892a2918a83b32bab24756243a43592e60f111c09e
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/assets/ceo-return-schema.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:30e38bcb18cfdca8d5d56b384febf84e726e7376872d75e194277d3e1cb12293
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/assets/panel-mode.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:b222c0914f5eee985c74c56abb0d3028e92e5b5704872a99a4234fe839dca143
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/assets/panelist-return-schema.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:6a6e9a3d4914be3c4c9635d534138cb078da366733d49eccb54bc9faddfe846b
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/assets/recommendation-template.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:d4f488c0c4b57cebe7d28102c9cdc90ded9e2cd8af6956a473a27f8b9e21cced
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/assets/shared-brief.example.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:ed29ab0264be660d1796d19b2c51aa974879743d1b5617afb86e1b7705a241f8
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/README.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:64f63f20aefeb2e864e15311567124400189c6d2e004aea676a6e674ac41bba8
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/fixtures/01-ship-now-pr1084-shape.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:108fc261680f17bdade3e2bdf8e64fc908d16a37ec9c29c53169b394530bdd67
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/fixtures/01-ship-now-pr1084-shape.rendered.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:ca1fdd3cd24e0fd8ec15b37690c597921ebf1c872270166edb2727d54ee155d8
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/fixtures/02-needs-rework-shape.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:f1d7652aa514aac3e662a84d08301cf22d30a0eabeedaeb481548a7bcb61436a
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/fixtures/02-needs-rework-shape.rendered.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:1a419f7ffbd3c8b3921c64f8e154002f1cc7f4d9482bdcc33f810ce3c810da85
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/fixtures/03-panel-mode-walkthrough.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:9e3fc8202d028967028645df6a7526d18d97a55952da81a217b6adeb7059f369
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/render_eval.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:690baf6267775077ad011b98839eda1001e207bbae78a7a8454c4d39bb8a2864
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/roster-cases.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:ce67cff7b23f6d88b60c91e147e2cc1a5aaa79e98bb7b7e3fd24ffc0d6e7c29d
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/roster_eval.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:7b46f5ec4f4281d80edd0b7160c09de15f2faf5af4c323b8bb9a0334ddd440ad
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/evals/trigger-evals.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:76d6da23bde1c6b6f0b0bf883ba8b5bf065f0db73f69182cfd98449716bc0d84
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-review-worker/scripts/check_required_agents.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-review-worker
+    content_hash: sha256:5b393ee410b144838b10d0909beb61baf3d43192b10966eafb3d3a3ad65035b6
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-scheduler
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-scheduler/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    content_hash: sha256:6b1eedeb452b4af4c1a43fe94e7dded7e2893ba16da3f727669fa2891d02d075
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-scheduler/assets/fan-out-pool.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    content_hash: sha256:c6c997d5bc1a941b10afafd35b06313b2ed34d7d484a29b82680019ec97e160d
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-scheduler/assets/label-contract.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    content_hash: sha256:5b9504214e95f9d9a9723dc12310a6c6f4f95d72654efc7aba94b1e1cd40231f
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-scheduler/scripts/fetch_queue.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    content_hash: sha256:8b635d39c2e1eb9f87ea19a06d95f92421c651039282782840c32a9cb0450ca7
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-scheduler/scripts/triage_state.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-scheduler
+    content_hash: sha256:11d2cfe947ffb6785104f602a0c45ea23d80aab82cce7c2390fbc1f33e7e67ee
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-worker
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-worker
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-worker/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-worker
+    content_hash: sha256:43215045783d95b52c3dbc9f1e73379ba779ed0ffc659cf13ea5a9a766d6086a
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-worker/assets/label-contract.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-worker
+    content_hash: sha256:5b9504214e95f9d9a9723dc12310a6c6f4f95d72654efc7aba94b1e1cd40231f
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/autopilot-pr-triage-worker/assets/pr-triage-template.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/autopilot/autopilot-pr-triage-worker
+    active_owner: microsoft/apm/packages/autopilot/autopilot-pr-triage-worker
+    content_hash: sha256:d00bf53449247b943a670fdebe165c9a6a34d55f957f77a860b3e42ebdadfb75
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:aca4d746c7c21be939ee0d84eeb180bdbcfd21c9b99b8ad31a4f9106cbaac7ae
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/apm.yml
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:b1b14312551ef99f23742f4a57a1351abc69dde2af084b864246c80edb8df9b2
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/assets/mermaid-conventions.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:3d9c7adf95d40db00833ec087d699a7d04b3d799e9b9d07271cf2ae7d51524ca
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/assets/pr-body-template.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:f8349ee0ffecb420863fc3d771efcceb4bcf8a53c17d4a197a87976999d2468e
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/assets/scenario-evidence-rubric.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:bbb386b6f48974bbb78a380fd4674ed7a3a81810a6c2136e30c80158153596ae
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/assets/section-rubric.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:313da11153811e5807027c6a252a3175cf6cfa52b0cfbcd22ec3b674568290c6
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/.gitignore
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:dc810cf3561d22d2d47b89fd0697de46aff0068819b3514577842cb2a2a1c332
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/README.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:92b4529515917d25cbf5e597d1d46751e602dd4eb80be20a97ac81597f410cd0
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/content/auth-refactor.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:86791ada2f4983fde709237eaae9ef9c5a0f87a28f14e8b0f26b4b7e5b0e73c9
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/content/dep-bump.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:5136278ecf83a6c3a618176810ef62634cc988527dcdb8bd343ae83278f9e1d7
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/content/docs-only.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:78a6f98f939b1b8e0efa1b67a57a4b9008ddffd3b4f02fbde4f9843c4f29b39a
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/evals.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:1d137370f60955469a089a7ef085371aa14bbb74a80675957f4d6e0a694252cc
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/fixtures/auth-refactor__with_skill.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:b5ebacb04c4ace19e0d634e9b9104ef70b72330afb9f29ac0de07a03f1e78628
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/fixtures/auth-refactor__without_skill.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:81c42403d4f1406ba2689106bb6e1cdf0a74f1921681f6e096cefac0c46efd46
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/fixtures/dep-bump__with_skill.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:60df233958541ed42b94c1751a3d2d99324ec83f263fa0becc3abcb4a682ee91
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/fixtures/dep-bump__without_skill.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:1410a89d81b6745d14242181197d2d05ec5aba5078f1ad3ae702e3341a3fc798
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/fixtures/docs-only__with_skill.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:e4ca53c7dc8c8a65f4945e2e4e4cc878b433c5662d13c5b613d957d6d505029c
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/fixtures/docs-only__without_skill.md
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:7e790d6711b8a33702c6bf0f7486e1928c58c60b4dad0a998c570a07d6a05fec
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/results/.gitkeep
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/evals/triggers.json
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:6762c7f071195491700cc59ce5329ff185b0493682c93efdcf01db8fb522bbe4
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/pr-description-skill/scripts/run_evals.py
+    runtime: null
+    scope: project
+    owners:
+      - microsoft/apm/packages/pr-description-skill
+    active_owner: microsoft/apm/packages/pr-description-skill
+    content_hash: sha256:a1792f8cb95b4fb37a4133af079908e2a3b5643c1a81d97e4dcda399bac069a2
   - kind: project-relative
     target: claude
     value: .claude/skills/snow-white
@@ -18,7 +1403,7 @@ deployments:
     owners:
       - .
     active_owner: .
-    content_hash: sha256:d5e2d1f69baf9dc1454bbedd706f219158fc4384f8cb0a55b76546419cec8ae6
+    content_hash: sha256:b55cfb794282aad0da0494b956399e19e3e0624b330293fd5636bab06f24857c
   - kind: project-relative
     target: claude
     value: .claude/skills/snow-white/references/criteria-hierarchy.md
@@ -27,11 +1412,11 @@ deployments:
     owners:
       - .
     active_owner: .
-    content_hash: sha256:879cc1cdb2d05411bd83636935bbceff15aedb572dc00a7a5e02969b233b2048
+    content_hash: sha256:f4a668ea4e8c198ffda1e19a0fcb06e68597b645230824f1569adfcf092cd6a2
 local_deployed_files:
   - .claude/skills/snow-white
   - .claude/skills/snow-white/SKILL.md
   - .claude/skills/snow-white/references/criteria-hierarchy.md
 local_deployed_file_hashes:
-  .claude/skills/snow-white/SKILL.md: sha256:d5e2d1f69baf9dc1454bbedd706f219158fc4384f8cb0a55b76546419cec8ae6
-  .claude/skills/snow-white/references/criteria-hierarchy.md: sha256:879cc1cdb2d05411bd83636935bbceff15aedb572dc00a7a5e02969b233b2048
+  .claude/skills/snow-white/SKILL.md: sha256:b55cfb794282aad0da0494b956399e19e3e0624b330293fd5636bab06f24857c
+  .claude/skills/snow-white/references/criteria-hierarchy.md: sha256:f4a668ea4e8c198ffda1e19a0fcb06e68597b645230824f1569adfcf092cd6a2

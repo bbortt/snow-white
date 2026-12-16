@@ -50,6 +50,18 @@ postgres/
 pages/vendor
 
 # APM: resolved dependencies and `apm pack` output (.apm/ itself stays tracked)
+.claude/skills/autopilot-comment/
+.claude/skills/autopilot-issue-accept/
+.claude/skills/autopilot-issue-delivery-scheduler/
+.claude/skills/autopilot-issue-delivery-worker/
+.claude/skills/autopilot-issue-triage-scheduler/
+.claude/skills/autopilot-issue-triage-worker/
+.claude/skills/autopilot-pr-merge-worker/
+.claude/skills/autopilot-pr-review-scheduler/
+.claude/skills/autopilot-pr-review-worker/
+.claude/skills/autopilot-pr-triage-scheduler/
+.claude/skills/autopilot-pr-triage-worker/
+.claude/skills/pr-description-skill/
 .claude-plugin/
 apm_modules/
 build/

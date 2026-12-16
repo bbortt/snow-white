@@ -199,6 +199,8 @@ jobs:
         run: pip install apm-cli==0.30.0
       - name: Check Packaged Skill is in Sync
         run: node .github/scripts/sync-skills.mjs --check
+      - name: Install Dependencies
+        run: apm install
       - name: Validate APM Manifest
         run: apm pack --dry-run
       # `apm audit --file` rejects a directory but still exits 0, so feed it real files.
