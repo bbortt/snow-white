@@ -179,12 +179,23 @@ jobs:
       # jar instead. That resolves the plugin's whole realm, exactly as a prefix invocation would,
       # without binding a goal in this project - so nothing heavier is needed here.
       #
+      # 'pitest-maven' is that same hole, reached from 'mutation-testing.yml': the plugin is
+      # declared only inside the 'mutation' profile, so no 'verify' here can put it in the cache
+      # and every mutation run fetched it cold. One refused request there leaves every module
+      # 'SKIPPED' with no report to upload, which reads as a mutation-score failure rather than the
+      # resolution failure it is - #2583 lost 6m21s to it, 3m of that in back-off. Hence
+      # '-P mutation' on the line below: the profile is what carries the version and the
+      # 'pitest-junit5-plugin' and 'junit-platform-launcher' plugin dependencies, and building the
+      # realm for 'help' resolves those plus PIT's own 'pitest-entry', 'pitest-html-report' and
+      # 'pitest-aggregator' jars. Its other plugin (jacoco) is declared but never built, because
+      # '-N' with direct goals runs no lifecycle - so activating the profile here costs nothing.
+      #
       # Gated like the save below, because on every other leg this is the cold fetch it exists to
       # prevent: a 429 here would fail the job instead of a later one.
       - name: Warm Up Maven Repository
         if: github.ref == 'refs/heads/main' && matrix.java == 25
         run: |
-          ./mvnw -B -N install:help deploy:help docker:help -Ddetail=false
+          ./mvnw -B -N -P mutation install:help deploy:help docker:help pitest:help -Ddetail=false
           ./mvnw -B -N -f microservices/pom.xml \
             help:describe -Dplugin=org.graalvm.buildtools:native-maven-plugin -Ddetail=false
       # The only saver in the repository, and last in the job so a green build's cache carries
