@@ -223,19 +223,17 @@ class OpenApiResultListenerIT extends AbstractReportCoordinationServiceIT {
       ).willReturn(badRequest())
     );
 
+    var consumerRecord = consumerRecordOnDeliveryAttempt(
+      calculationId,
+      new OpenApiCoverageResponseEvent(
+        defaultApiInformation(),
+        Set.of(new OpenApiTestResult(PATH_COVERAGE, ONE, Duration.ofMillis(1)))
+      ),
+      FINAL_DELIVERY_ATTEMPT
+    );
+
     assertThatThrownBy(() ->
-      openApiResultListener.onOpenApiCoverageResponse(
-        consumerRecordOnDeliveryAttempt(
-          calculationId,
-          new OpenApiCoverageResponseEvent(
-            defaultApiInformation(),
-            Set.of(
-              new OpenApiTestResult(PATH_COVERAGE, ONE, Duration.ofMillis(1))
-            )
-          ),
-          FINAL_DELIVERY_ATTEMPT
-        )
-      )
+      openApiResultListener.onOpenApiCoverageResponse(consumerRecord)
     ).isInstanceOf(RestClientResponseException.class);
 
     assertThat(qualityGateReportRepository.findById(calculationId))
