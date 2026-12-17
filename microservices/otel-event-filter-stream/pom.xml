@@ -39,7 +39,7 @@
     <!-- 8.4.x is the first release compiled against kafka 4.4's relocated
          org.apache.kafka.common.utils.internals.ByteUtils -->
     <confluent.version>8.4.1</confluent.version>
-    <google-protobuf.version>4.36.2</google-protobuf.version>
+    <google-protobuf.version>4.37.0</google-protobuf.version>
     <grpc.version>1.86.0</grpc.version>
     <spring-cloud.version>4.1.4</spring-cloud.version>
 
