@@ -36,7 +36,7 @@ public abstract class AbstractOpenApiCoverageServiceIT {
   private static final int INFLUX_DB_PORT = 8086;
 
   static final InfluxDBContainer<?> INFLUX_DB_CONTAINER =
-    new InfluxDBContainer<>(DockerImageName.parse("influxdb:2.7.11-alpine"))
+    new InfluxDBContainer<>(DockerImageName.parse("influxdb:2.10.3-alpine"))
       .withAdminToken(ADMIN_TOKEN)
       .withExposedPorts(INFLUX_DB_PORT)
       .withOrganization("snow-white")
