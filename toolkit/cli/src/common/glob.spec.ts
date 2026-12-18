@@ -37,6 +37,6 @@ describe('scanGlob', () => {
     writeFileSync(join(tempDir, 'a.txt'), '');
     writeFileSync(join(tempDir, 'c.txt'), '');
 
-    expect(scanGlob('*.txt', tempDir)).toEqual(['a.txt', 'b.txt', 'c.txt']);
+    expect(scanGlob('*.txt', tempDir)).toEqual(['a.txt', 'b.txt', 'c.txt'].map(file => join(tempDir, file)));
   });
 });

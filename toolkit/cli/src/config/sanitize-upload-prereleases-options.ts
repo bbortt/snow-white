@@ -10,6 +10,7 @@ import { exit } from 'node:process';
 import type { CliOptions } from './cli-options';
 import type { UploadPrereleasesOptions } from './sanitized-options';
 
+import { configFileBaseDir } from '../common/base-dir';
 import { INVALID_CONFIG_FORMAT } from '../common/exit-codes';
 import { DEFAULT_API_NAME_PATH, DEFAULT_API_VERSION_PATH, DEFAULT_SERVICE_NAME_PATH } from '../common/openapi';
 import { resolveConfig } from './resolve-config';
@@ -35,7 +36,9 @@ const requireOption = (value: string | undefined, message: string): string => {
 
 export const sanitizeUploadPrereleasesOptions = (options: CliOptions): UploadPrereleasesOptions => {
   const needsConfig = !!options.configFile || !options.url || !options.apiSpecs;
-  const fileConfig: Partial<CliOptions> = needsConfig ? resolveConfig(options.configFile).config : {};
+  const { config: fileConfig, filepath: configFilepath }: { config: Partial<CliOptions>; filepath?: string } = needsConfig
+    ? resolveConfig(options.configFile)
+    : { config: {} };
 
   const url = requireOption(
     resolveOption('--url', options.url, fileConfig.url),
@@ -52,6 +55,8 @@ export const sanitizeUploadPrereleasesOptions = (options: CliOptions): UploadPre
     apiNamePath: resolveOption('--api-name-path', options.apiNamePath, fileConfig.apiNamePath, DEFAULT_API_NAME_PATH)!,
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     apiVersionPath: resolveOption('--api-version-path', options.apiVersionPath, fileConfig.apiVersionPath, DEFAULT_API_VERSION_PATH)!,
+    // a CLI pattern resolves against the working directory, a config file pattern against the config file
+    globBaseDir: options.apiSpecs ? '.' : configFileBaseDir(configFilepath),
     globPattern: apiSpecs,
     ignoreExisting: options.ignoreExisting ?? false,
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion

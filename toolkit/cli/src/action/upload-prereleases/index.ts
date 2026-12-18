@@ -30,7 +30,7 @@ export const uploadPrereleases = async (apiIndexApi: ApiIndexApi, options: Uploa
   console.log(chalk.yellow('⚠️ Prerelease uploads are temporary and will be cleaned up asynchronously after the pipeline completes.'));
   console.log('');
 
-  const files = scanGlob(globPattern, process.cwd());
+  const files = scanGlob(globPattern, options.globBaseDir ?? '.');
 
   if (files.length === 0) {
     console.warn(chalk.yellow(`⚠️ No files matched the pattern: ${globPattern}`));

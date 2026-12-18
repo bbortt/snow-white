@@ -87,6 +87,15 @@ describe('upload-prereleases action', () => {
 
       expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('⚠️ No files matched the pattern: services/**/openapi.yaml'));
       expect(mockIngestApi).not.toHaveBeenCalled();
+      expect(scanGlob).toHaveBeenCalledWith('services/**/openapi.yaml', '.');
+    });
+
+    it('scans relative to the given base directory', async () => {
+      (scanGlob as any).mockReturnValue([]);
+
+      await uploadPrereleases(makeApiIndexApi(mockIngestApi), { globBaseDir: '../..', globPattern: '*.yaml', url: BASE_URL });
+
+      expect(scanGlob).toHaveBeenCalledWith('*.yaml', '../..');
     });
 
     it('logs the number of matched files', async () => {

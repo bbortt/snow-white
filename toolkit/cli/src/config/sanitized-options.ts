@@ -43,6 +43,7 @@ export interface CalculateOptions {
 }
 
 export interface UploadPrereleasesOptions {
+  globBaseDir?: string;
   globPattern: string;
   url: string;
   apiNamePath?: string;
