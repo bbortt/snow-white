@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.9.0](https://github.com/bbortt/snow-white/compare/v2.8.0...v2.9.0) (2026-12-18)
+
+
+### Features
+
+* **dev:** add Snow-White metrics dashboard to local Grafana ([c650a0e](https://github.com/bbortt/snow-white/commit/c650a0e333c4c92cc949751d362c3b6346e6138c)), closes [#2035](https://github.com/bbortt/snow-white/issues/2035)
+* **helm:** enable otel collector debug exporters only on demand ([6c1b699](https://github.com/bbortt/snow-white/commit/6c1b699e7a7f3d3840b067f547f0a41aa764a87f))
+* **report-coordinator-api:** measure a calculation end to end ([695a780](https://github.com/bbortt/snow-white/commit/695a78030788616eebaaa0019ff74e67af3f62a4))
+* **report-coordinator-api:** measure the fan-out backlog by age ([d729170](https://github.com/bbortt/snow-white/commit/d72917007eaf994579bd1261ce0b55bf49447a89))
+
+
+### Bug Fixes
+
+* **cli:** resolve config file apiSpecs relative to the config file ([d368791](https://github.com/bbortt/snow-white/commit/d368791ffec7f371c82ab5e1b4c37c31233e72b5))
+* **deps:** official postgres 19 support ([3e90db5](https://github.com/bbortt/snow-white/commit/3e90db57c2c94b2080d23a622e7a4ff5f9df0ed0))
+* **report-coordinator-api:** emit only this service's meters, from startup ([ecd1c0c](https://github.com/bbortt/snow-white/commit/ecd1c0c4365748e8a35623ac8e5c696657efc3b2))
+* **report-coordinator-api:** one setup method, and a gauge reference that survives ([69bb043](https://github.com/bbortt/snow-white/commit/69bb04384327761e1c9ed331aefe8c90b1005464))
+* **report-coordinator-api:** record a failed delivery outside its failed transaction ([e42d868](https://github.com/bbortt/snow-white/commit/e42d868d1b7e0af409dab3e2b7b3ebb3809c6178))
+
+
+### Performance Improvements
+
+* **report-coordinator-api:** index the unfinished reports the gauge aggregates ([48ff73d](https://github.com/bbortt/snow-white/commit/48ff73d1be3668fadee758aa97d9a764dea6c8b8))
+
 ## [2.8.0](https://github.com/bbortt/snow-white/compare/v2.7.0...v2.8.0) (2026-12-11)
 
 ### Features
