@@ -6,6 +6,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { exit } from 'node:process';
 
 import type { CliOptions } from './cli-options';
@@ -634,6 +635,40 @@ info:
       const result = sanitizeCalculateOptions({ configFile: 'snow-white.json' });
 
       expect(result.apiInformation).toEqual([{ apiName: 'My Test API', apiVersion: '1.2.3', serviceName: 'my-service' }]);
+    });
+
+    it('resolves config file apiSpecs relative to the config file, not the working directory', () => {
+      (resolveConfig as any).mockReturnValueOnce({
+        config: {
+          apiSpecs: 'services/**/openapi.yaml',
+          qualityGate: 'basic-coverage',
+          url: 'http://localhost:9000',
+        },
+        filepath: resolve('..', '..', '.snow-whiterc.json'),
+      });
+      (scanGlob as any).mockReturnValue([join('..', '..', 'services', 'my-api', 'openapi.yaml')]);
+      (readFileSync as any).mockReturnValue(VALID_YAML);
+
+      sanitizeCalculateOptions({ configFile: '../../.snow-whiterc.json' });
+
+      expect(scanGlob).toHaveBeenCalledWith('services/**/openapi.yaml', join('..', '..'));
+    });
+
+    it('resolves CLI --api-specs relative to the working directory even with a config file', () => {
+      (resolveConfig as any).mockReturnValueOnce({
+        config: {
+          apiSpecs: 'old/**/openapi.yaml',
+          qualityGate: 'basic-coverage',
+          url: 'http://localhost:9000',
+        },
+        filepath: resolve('..', '..', '.snow-whiterc.json'),
+      });
+      (scanGlob as any).mockReturnValue(['services/my-api/openapi.yaml']);
+      (readFileSync as any).mockReturnValue(VALID_YAML);
+
+      sanitizeCalculateOptions({ apiSpecs: 'services/**/openapi.yaml', configFile: '../../.snow-whiterc.json' });
+
+      expect(scanGlob).toHaveBeenCalledWith('services/**/openapi.yaml', '.');
     });
 
     it('warns when CLI --api-specs overrides config file apiSpecs', () => {

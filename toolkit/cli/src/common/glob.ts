@@ -4,6 +4,8 @@
  * See LICENSE file for full details.
  */
 
+import { join } from 'node:path';
+
 /**
  * !! Visible for testing !!
  *
@@ -23,7 +25,10 @@ export const compareLexicographically = (a: string, b: string): number => {
   return 0;
 };
 
+/**
+ * Matches are returned joined with `cwd`, so they can be read from the process's working directory.
+ */
 export const scanGlob = (pattern: string, cwd: string): string[] => {
   const glob = new Bun.Glob(pattern);
-  return [...glob.scanSync({ cwd })].sort(compareLexicographically);
+  return [...glob.scanSync({ cwd })].sort(compareLexicographically).map(file => join(cwd, file));
 };

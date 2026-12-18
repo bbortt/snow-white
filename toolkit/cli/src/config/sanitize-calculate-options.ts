@@ -13,6 +13,7 @@ import type { CliOptions } from './cli-options';
 import type { ResolvedConfig } from './resolve-config';
 import type { ApiInformation, CalculateOptions } from './sanitized-options';
 
+import { configFileBaseDir } from '../common/base-dir';
 import { INVALID_CONFIG_FORMAT } from '../common/exit-codes';
 import { scanGlob } from '../common/glob';
 import { DEFAULT_API_NAME_PATH, DEFAULT_API_VERSION_PATH, DEFAULT_SERVICE_NAME_PATH, extractApiSpecMetadata } from '../common/openapi';
@@ -118,12 +119,17 @@ interface PathOptions {
   serviceNamePath?: string;
 }
 
-const loadApiInformationFromGlob = (globPattern: string, fileOptions: CliOptions, cliOptions: PathOptions): ApiInformation[] => {
+const loadApiInformationFromGlob = (
+  globPattern: string,
+  baseDir: string,
+  fileOptions: CliOptions,
+  cliOptions: PathOptions,
+): ApiInformation[] => {
   const apiNamePath = cliOptions.apiNamePath ?? fileOptions.apiNamePath ?? DEFAULT_API_NAME_PATH;
   const apiVersionPath = cliOptions.apiVersionPath ?? fileOptions.apiVersionPath ?? DEFAULT_API_VERSION_PATH;
   const serviceNamePath = cliOptions.serviceNamePath ?? fileOptions.serviceNamePath ?? DEFAULT_SERVICE_NAME_PATH;
 
-  const files = scanGlob(globPattern, process.cwd());
+  const files = scanGlob(globPattern, baseDir);
 
   if (files.length === 0) {
     console.warn(chalk.yellow(`⚠️ No files matched the pattern: ${globPattern}`));
@@ -209,6 +215,7 @@ const buildExactConfig = (options: CliOptions): Partial<CalculateOptions> => {
 
 export interface BaseConfig {
   base: CliOptions;
+  configFilepath?: string;
   fileApiSpecs?: string;
 }
 
@@ -220,7 +227,11 @@ const resolveBaseConfig = (options: CliOptions): BaseConfig => {
   if (options.configFile) {
     const fileConfig = loadFileConfig(options.configFile);
     filepath = fileConfig.filepath;
-    fullConfig = { base: mergeWithCliOverrides(fileConfig.config, options), fileApiSpecs: fileConfig.config.apiSpecs };
+    fullConfig = {
+      base: mergeWithCliOverrides(fileConfig.config, options),
+      configFilepath: filepath,
+      fileApiSpecs: fileConfig.config.apiSpecs,
+    };
   }
 
   // exact parameters provided inline
@@ -237,7 +248,11 @@ const resolveBaseConfig = (options: CliOptions): BaseConfig => {
   if (!fullConfig) {
     const fileConfig = loadFileConfig();
     filepath = fileConfig.filepath;
-    fullConfig = { base: mergeWithCliOverrides(fileConfig.config, options), fileApiSpecs: fileConfig.config.apiSpecs };
+    fullConfig = {
+      base: mergeWithCliOverrides(fileConfig.config, options),
+      configFilepath: filepath,
+      fileApiSpecs: fileConfig.config.apiSpecs,
+    };
   }
 
   if (!fullConfig.base.agentic && filepath) {
@@ -251,6 +266,7 @@ const applyApiSpecsOverlay = (
   base: CliOptions & Partial<CalculateOptions>,
   options: CliOptions,
   fileApiSpecs?: string,
+  configFilepath?: string,
 ): Partial<CalculateOptions> => {
   const effectiveApiSpecs = options.apiSpecs ?? fileApiSpecs;
 
@@ -269,7 +285,13 @@ const applyApiSpecsOverlay = (
 
   return {
     ...base,
-    apiInformation: loadApiInformationFromGlob(effectiveApiSpecs, base, options),
+    // a CLI pattern resolves against the working directory, a config file pattern against the config file
+    apiInformation: loadApiInformationFromGlob(
+      effectiveApiSpecs,
+      options.apiSpecs ? '.' : configFileBaseDir(configFilepath),
+      base,
+      options,
+    ),
   };
 };
 
@@ -327,8 +349,8 @@ export const validateConfiguration = (config: CalculateOptions): CalculateOption
 
 export const sanitizeCalculateOptions = (options: CliOptions): CalculateOptions => {
   assertNoMixedGroups(options);
-  const { base, fileApiSpecs } = resolveBaseConfig(options);
-  const config = validateConfiguration(applyApiSpecsOverlay(base, options, fileApiSpecs) as CalculateOptions);
+  const { base, configFilepath, fileApiSpecs } = resolveBaseConfig(options);
+  const config = validateConfiguration(applyApiSpecsOverlay(base, options, fileApiSpecs, configFilepath) as CalculateOptions);
 
   // only ever present when read from a config file - no CLI flag supplies waivers
   const waivers = sanitizeWaivers(config.waivers);

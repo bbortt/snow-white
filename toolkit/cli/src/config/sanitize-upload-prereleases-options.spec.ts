@@ -5,6 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
+import { join, resolve } from 'node:path';
 import { exit } from 'node:process';
 
 import { INVALID_CONFIG_FORMAT } from '../common/exit-codes';
@@ -201,7 +202,30 @@ describe('sanitizeUploadPrereleasesOptions', () => {
       const result = sanitizeUploadPrereleasesOptions({ apiSpecs: 'services/**/openapi.yaml', url: BASE_URL });
 
       expect(result.globPattern).toBe('services/**/openapi.yaml');
+      expect(result.globBaseDir).toBe('.');
       expect(resolveConfig).not.toHaveBeenCalled();
+    });
+
+    it('should resolve config file apiSpecs relative to the config file', () => {
+      (resolveConfig as any).mockReturnValueOnce({
+        config: { apiSpecs: 'services/**/openapi.yaml', url: BASE_URL },
+        filepath: resolve('..', '..', '.snow-whiterc.json'),
+      });
+
+      const result = sanitizeUploadPrereleasesOptions({ configFile: '../../.snow-whiterc.json' });
+
+      expect(result.globBaseDir).toBe(join('..', '..'));
+    });
+
+    it('should resolve CLI --api-specs relative to the working directory even with a config file', () => {
+      (resolveConfig as any).mockReturnValueOnce({
+        config: { apiSpecs: 'old/**/openapi.yaml', url: BASE_URL },
+        filepath: resolve('..', '..', '.snow-whiterc.json'),
+      });
+
+      const result = sanitizeUploadPrereleasesOptions({ apiSpecs: 'new/**/openapi.yaml', configFile: '../../.snow-whiterc.json' });
+
+      expect(result.globBaseDir).toBe('.');
     });
 
     it('should read apiSpecs from config file when not provided via CLI', () => {
