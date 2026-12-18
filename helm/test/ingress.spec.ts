@@ -282,6 +282,7 @@ describe('Ingress', () => {
           chartPath: 'charts/snow-white',
           values: {
             otelCollector: {
+              debug: { basic: true },
               disableIngestion: true,
             },
           },

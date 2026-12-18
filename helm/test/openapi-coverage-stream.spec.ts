@@ -644,6 +644,7 @@ describe('OpenAPI Coverage Stream', () => {
                     enabled: false,
                   },
                   otelCollector: {
+                    debug: { basic: true },
                     disableIngestion: true,
                   },
                 },

@@ -84,6 +84,7 @@ describe('OTEL Event Filter Stream', () => {
         chartPath: 'charts/snow-white',
         values: {
           otelCollector: {
+            debug: { basic: true },
             disableIngestion: true,
           },
         },
@@ -722,6 +723,7 @@ describe('OTEL Event Filter Stream', () => {
         chartPath: 'charts/snow-white',
         values: {
           otelCollector: {
+            debug: { basic: true },
             disableIngestion: true,
           },
         },

@@ -142,7 +142,7 @@ jobs:
           # in 'helm/test/otel-collector.spec.ts', not something a rendering can be validated for.
           for shape in \
             'default:' \
-            'without-ingestion:--set otelCollector.disableIngestion=true' \
+            'without-ingestion:--set otelCollector.disableIngestion=true --set otelCollector.debug.basic=true' \
             'without-metrics:--set otelCollector.connectToExternalOtelCollector.exportMetrics=false' \
             'with-external-endpoint:--set otelCollector.connectToExternalOtelCollector.endpoint=http://collector.example.com:4317'
           do

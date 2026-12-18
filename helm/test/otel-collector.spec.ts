@@ -16,7 +16,7 @@ import {
 import { join } from 'node:path';
 
 const defaultConfigmapChecksum =
-  'a5ed18929f9abf26d080c8d17ceba92bd5215d1ad5b487461f169369980c3b9f';
+  '5e2c11eeab67548b24ce3a91ed4adaf70927c6bc11fd97786057220d82623d0a';
 
 describe('OTEL Collector', () => {
   const renderAndGetDeployment = async (manifests?: any[]) => {
@@ -567,6 +567,7 @@ describe('OTEL Collector', () => {
                 chartPath: 'charts/snow-white',
                 values: {
                   otelCollector: {
+                    debug: { basic: true },
                     disableIngestion: true,
                   },
                 },
@@ -925,6 +926,7 @@ describe('OTEL Collector', () => {
           values: {
             otelCollector: {
               debug: {
+                basic: true,
                 sampling: {
                   initial,
                   thereafter,
@@ -991,8 +993,64 @@ describe('OTEL Collector', () => {
       return json[0];
     };
 
-    it('should export logs, metrics and traces to debug logger by default', async () => {
-      const configMap = await renderAndGetOtelCollectorConfig();
+    it('should render neither debug exporters nor infra pipelines by default', async () => {
+      const snowWhiteConfig = extractConfigMapData(
+        (await renderAndGetOtelCollectorConfig()).data,
+      );
+
+      expect(snowWhiteConfig.exporters['debug/basic']).toBeUndefined();
+      expect(snowWhiteConfig.exporters['debug/detailed']).toBeUndefined();
+      expect(snowWhiteConfig.connectors).toBeUndefined();
+      expect(Object.keys(snowWhiteConfig.service.pipelines)).toStrictEqual([
+        'traces/otel-event-filter',
+        'traces/snow-white',
+      ]);
+      for (const pipeline of Object.values<any>(
+        snowWhiteConfig.service.pipelines,
+      )) {
+        expect(pipeline.exporters).not.toContain('debug/basic');
+        expect(pipeline.exporters).not.toContain('debug/detailed');
+      }
+    });
+
+    it('should export to debug/detailed exporter if enabled', async () => {
+      const snowWhiteConfig = extractConfigMapData(
+        (
+          await renderAndGetOtelCollectorConfig(
+            await renderHelmChart({
+              chartPath: 'charts/snow-white',
+              values: { otelCollector: { debug: { detailed: true } } },
+            }),
+          )
+        ).data,
+      );
+
+      expect(snowWhiteConfig.exporters['debug/basic']).toBeUndefined();
+      expect(snowWhiteConfig.exporters['debug/detailed']).toStrictEqual({
+        verbosity: 'detailed',
+        sampling_initial: 5,
+      });
+
+      const { pipelines } = snowWhiteConfig.service;
+      for (const name of [
+        'logs/infra',
+        'metrics/infra',
+        'traces/otel-event-filter',
+        'traces/snow-white',
+        'traces/infra',
+      ]) {
+        expect(pipelines[name].exporters).toContain('debug/detailed');
+        expect(pipelines[name].exporters).not.toContain('debug/basic');
+      }
+    });
+
+    it('should export logs, metrics and traces to debug logger if enabled', async () => {
+      const configMap = await renderAndGetOtelCollectorConfig(
+        await renderHelmChart({
+          chartPath: 'charts/snow-white',
+          values: { otelCollector: { debug: { basic: true } } },
+        }),
+      );
 
       const { data } = configMap;
       expect(data).toBeDefined();
@@ -1043,6 +1101,7 @@ describe('OTEL Collector', () => {
         chartPath: 'charts/snow-white',
         values: {
           otelCollector: {
+            debug: { basic: true },
             disableIngestion: true,
           },
         },
@@ -1069,7 +1128,7 @@ describe('OTEL Collector', () => {
 
       expect(metadata.annotations).toStrictEqual({
         'checksum/config':
-          'c27c7357db6bd8d8a970254df047d678b4d267b5b96fbf492a5275e86089c96b',
+          'a7fefb7267405344f7e8533346188e4073dcf2c1f1726da4556c1e68a1f623b5',
       });
     });
 
@@ -1079,21 +1138,21 @@ describe('OTEL Collector', () => {
         expectedFile: 'pipeline-without-logs.yaml',
         connectToExternalOtelCollector: { exportLogs: false },
         checksumn:
-          'e04649ae17d7377d6dbe67c6132476c0ecdecffcd7d184adfbdea5b91a608759',
+          '8eaecdc14966498510c0621a4746e121f81e2e50413d49051d723e760d232ca4',
       },
       {
         type: 'metrics',
         expectedFile: 'pipeline-without-metrics.yaml',
         connectToExternalOtelCollector: { exportMetrics: false },
         checksumn:
-          'ce32162f95be722f7d94a3f0187304baa4a73c3d1d0d7d4abe79908f5a99879f',
+          '9e1f78ab3fbb00ebbd91125b667ce3cb30c5e99809c9c17b20e50ef1bea572f5',
       },
       {
         type: 'traces',
         expectedFile: 'pipeline-without-traces.yaml',
         connectToExternalOtelCollector: { exportTraces: false },
         checksumn:
-          '3c46915713cf7775de279bc3b753f2c5270fa44ef222eac8f78f40f30b0c0f21',
+          '0fc89368809dd834d97703cac6947a5f8c0ec6a56fc61a7305f32b5b42c9e80d',
       },
     ])(
       'should skip exporting: $type',
@@ -1107,6 +1166,7 @@ describe('OTEL Collector', () => {
           chartPath: 'charts/snow-white',
           values: {
             otelCollector: {
+              debug: { basic: true },
               connectToExternalOtelCollector,
             },
           },
@@ -1154,7 +1214,22 @@ describe('OTEL Collector', () => {
             },
           }),
         ).rejects.toThrow(
-          "⚠ ERROR: 'otelCollector.disableIngestion' is 'true' and all of 'otelCollector.connectToExternalOtelCollector.exportLogs'/'exportMetrics'/'exportTraces' are 'false'",
+          "⚠ ERROR: 'otelCollector.disableIngestion' is 'true' and no infrastructure pipeline remains",
+        );
+      });
+
+      it('should refuse to render when ingestion is off and no infra exporter exists', async () => {
+        await expect(() =>
+          renderHelmChart({
+            chartPath: 'charts/snow-white',
+            values: {
+              otelCollector: {
+                disableIngestion: true,
+              },
+            },
+          }),
+        ).rejects.toThrow(
+          "⚠ ERROR: 'otelCollector.disableIngestion' is 'true' and no infrastructure pipeline remains",
         );
       });
 
@@ -1168,6 +1243,7 @@ describe('OTEL Collector', () => {
                   chartPath: 'charts/snow-white',
                   values: {
                     otelCollector: {
+                      debug: { basic: true },
                       disableIngestion: true,
                       connectToExternalOtelCollector: {
                         ...allExportsOff,
@@ -1192,14 +1268,15 @@ describe('OTEL Collector', () => {
         extractConfigMapData(
           (
             await renderAndGetOtelCollectorConfig(
-              connectToExternalOtelCollector
-                ? await renderHelmChart({
-                    chartPath: 'charts/snow-white',
-                    values: {
-                      otelCollector: { connectToExternalOtelCollector },
-                    },
-                  })
-                : undefined,
+              await renderHelmChart({
+                chartPath: 'charts/snow-white',
+                values: {
+                  otelCollector: {
+                    debug: { basic: true },
+                    connectToExternalOtelCollector,
+                  },
+                },
+              }),
             )
           ).data,
         );

@@ -95,6 +95,7 @@ describe('InfluxDB', () => {
             enabled: false,
           },
           otelCollector: {
+            debug: { basic: true },
             disableIngestion: true,
           },
           snowWhite: {

@@ -259,6 +259,7 @@ describe('HttpRoute', () => {
           values: {
             ...valueWithHttpRoute,
             otelCollector: {
+              debug: { basic: true },
               disableIngestion: true,
             },
           },

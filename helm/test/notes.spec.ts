@@ -80,7 +80,7 @@ describe('NOTES', () => {
 
   it('warns when disableIngestion is true but influxdb2 is still enabled', async (ctx) => {
     const stdout = await renderNotes(ctx, {
-      otelCollector: { disableIngestion: true },
+      otelCollector: { debug: { basic: true }, disableIngestion: true },
     });
 
     expect(stdout).toContain(
@@ -90,7 +90,7 @@ describe('NOTES', () => {
 
   it('does not warn when influxdb2 is disabled alongside disableIngestion', async (ctx) => {
     const stdout = await renderNotes(ctx, {
-      otelCollector: { disableIngestion: true },
+      otelCollector: { debug: { basic: true }, disableIngestion: true },
       influxdb2: { enabled: false },
       snowWhite: {
         openapiCoverageStream: {
