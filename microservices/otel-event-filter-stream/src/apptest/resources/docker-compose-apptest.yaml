@@ -62,3 +62,17 @@ services:
     restart: on-failure
     networks:
       - default
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    user: '0:0'
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otelcol-contrib/config.yaml
+      - ../../../target/otel-collector:/data
+    ports:
+      - '4317:4317' # OTLP gRPC receiver
+      - '4318:4318' # OTLP http receiver
+      - '13133:13133' # health_check extension
+    restart: on-failure
+    networks:
+      - default

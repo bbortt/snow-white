@@ -283,6 +283,14 @@
                   <alias>mcp-api</alias>
                   <run>
                     <env>
+                      <OTEL_EXPORTER_OTLP_ENDPOINT>
+                        http://otel-collector:4318
+                      </OTEL_EXPORTER_OTLP_ENDPOINT>
+                      <OTEL_EXPORTER_OTLP_PROTOCOL>
+                        http/protobuf
+                      </OTEL_EXPORTER_OTLP_PROTOCOL>
+                      <OTEL_LOGS_EXPORTER>none</OTEL_LOGS_EXPORTER>
+                      <OTEL_TRACES_EXPORTER>none</OTEL_TRACES_EXPORTER>
                       <SNOW_WHITE_MCP_API_API-INDEX_BASE-URL>
                         http://wiremock:8080
                       </SNOW_WHITE_MCP_API_API-INDEX_BASE-URL>
@@ -292,9 +300,6 @@
                       <SNOW_WHITE_MCP_API_REPORT_BASE-URL>
                         http://wiremock:8080
                       </SNOW_WHITE_MCP_API_REPORT_BASE-URL>
-                      <OTEL_LOGS_EXPORTER>none</OTEL_LOGS_EXPORTER>
-                      <OTEL_METRICS_EXPORTER>none</OTEL_METRICS_EXPORTER>
-                      <OTEL_TRACES_EXPORTER>none</OTEL_TRACES_EXPORTER>
                     </env>
                     <log>
                       <prefix>mcp-api</prefix>
