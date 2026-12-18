@@ -7,7 +7,6 @@ logs/infra:
     - k8s_attributes
     - batch
   exporters:
-    - debug/basic
     - otlp_grpc/infra
 metrics/infra:
   receivers:
@@ -19,7 +18,6 @@ metrics/infra:
     - k8s_attributes
     - batch
   exporters:
-    - debug/basic
     - otlp_grpc/infra
 traces/span-metrics:
   receivers:
@@ -40,7 +38,6 @@ traces/otel-event-filter:
     - resource/cleanup
     - batch
   exporters:
-    - debug/basic
     - kafka/snow-white
 traces/snow-white:
   receivers:
@@ -50,7 +47,6 @@ traces/snow-white:
     - groupbytrace
     - batch
   exporters:
-    - debug/basic
     - influxdb
 traces/infra:
   receivers:
@@ -62,5 +58,4 @@ traces/infra:
     - groupbytrace
     - batch
   exporters:
-    - debug/basic
     - otlp_grpc/infra

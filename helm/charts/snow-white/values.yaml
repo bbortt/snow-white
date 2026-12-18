@@ -501,6 +501,14 @@ otelCollector:
     # @section -- OpenTelemetry Collector
     tag: '0.167.0'
   debug:
+    # -- Log telemetry passing through the collector with the `debug/basic` exporter (`verbosity: basic`).
+    # Without this, `debug/detailed` or `connectToExternalOtelCollector.endpoint`, the infrastructure
+    # pipelines have no exporter and are not rendered.
+    # @section -- OpenTelemetry Collector
+    basic: false
+    # -- Log telemetry passing through the collector with the `debug/detailed` exporter (`verbosity: detailed`).
+    # @section -- OpenTelemetry Collector
+    detailed: false
     sampling:
       # -- Number of messages initially logged each second.
       # See: https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/debugexporter/README.md#getting-started.
@@ -520,7 +528,8 @@ otelCollector:
   # Use this to route telemetry to an externally operated backend instead of the bundled one.
   # Does NOT disable `influxdb2.enabled` automatically (Helm can't derive one subchart's enabled flag from another value) —
   # set that separately, or the InfluxDB StatefulSet deploys unused.
-  # Cannot be combined with all three `connectToExternalOtelCollector.export*` values set to `false`: that leaves the
+  # Cannot be combined with all three `connectToExternalOtelCollector.export*` values set to `false`, nor with an empty
+  # `connectToExternalOtelCollector.endpoint` while both `debug.basic`/`debug.detailed` are `false`: that leaves the
   # collector no pipeline at all and it refuses to start, so the chart refuses to render it.
   # @section -- OpenTelemetry Collector
   disableIngestion: false

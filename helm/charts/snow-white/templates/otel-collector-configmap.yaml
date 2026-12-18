@@ -1,8 +1,17 @@
 {{- $name := include "snow-white.name" (dict "name" "otel-collector" "context" .) -}}
 {{- $labels := include "snow-white.labels" (dict "name" "otel-collector" "context" .) | nindent 0 -}}
 {{- $external := .Values.otelCollector.connectToExternalOtelCollector -}}
-{{- if and .Values.otelCollector.disableIngestion (not $external.exportLogs) (not $external.exportMetrics) (not $external.exportTraces) }}
-{{ fail "\n\n⚠ ERROR: 'otelCollector.disableIngestion' is 'true' and all of 'otelCollector.connectToExternalOtelCollector.exportLogs'/'exportMetrics'/'exportTraces' are 'false' — every pipeline in the collector config is conditional on one of those four values, so this combination renders an empty 'service::pipelines' and the collector refuses to start with 'service must have at least one pipeline'. Enable at least one export, or leave 'otelCollector.disableIngestion' at 'false' to keep the bundled ingestion pipelines. There is no value that skips the bundled collector itself." }}
+{{- $debug := .Values.otelCollector.debug -}}
+{{- $debugExporters := list -}}
+{{- if $debug.basic }}{{ $debugExporters = append $debugExporters "debug/basic" }}{{ end -}}
+{{- if $debug.detailed }}{{ $debugExporters = append $debugExporters "debug/detailed" }}{{ end -}}
+{{- /* An infra pipeline without any exporter makes the collector refuse to start, so it renders only when it has a sink. */ -}}
+{{- $infraSink := or (ne $external.endpoint "") (not (empty $debugExporters)) -}}
+{{- $exportLogs := and $external.exportLogs $infraSink -}}
+{{- $exportMetrics := and $external.exportMetrics $infraSink -}}
+{{- $exportTraces := and $external.exportTraces $infraSink -}}
+{{- if and .Values.otelCollector.disableIngestion (not $exportLogs) (not $exportMetrics) (not $exportTraces) }}
+{{ fail "\n\n⚠ ERROR: 'otelCollector.disableIngestion' is 'true' and no infrastructure pipeline remains — either all of 'otelCollector.connectToExternalOtelCollector.exportLogs'/'exportMetrics'/'exportTraces' are 'false', or none of them has an exporter because 'otelCollector.connectToExternalOtelCollector.endpoint' is empty and both 'otelCollector.debug.basic'/'detailed' are 'false'. This combination renders an empty 'service::pipelines' and the collector refuses to start with 'service must have at least one pipeline'. Enable at least one export together with an endpoint or a debug exporter, or leave 'otelCollector.disableIngestion' at 'false' to keep the bundled ingestion pipelines. There is no value that skips the bundled collector itself." }}
 {{- end -}}
 apiVersion: v1
 kind: ConfigMap
@@ -111,7 +120,7 @@ data:
       resource/cleanup:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-    {{- if .Values.otelCollector.connectToExternalOtelCollector.exportMetrics }}
+    {{- if $exportMetrics }}
     connectors:
       # Reads only what 'filter/all-external-services' admits - Snow-White's own services - because
       # the same 'otlp' receiver also carries every span of every customer application under test.
@@ -146,13 +155,17 @@ data:
           interval: 30s
       zpages: { }
     exporters:
+      {{- if $debug.basic }}
       debug/basic:
         verbosity: basic
-        sampling_initial: {{ .Values.otelCollector.debug.sampling.initial }}
-        sampling_thereafter: {{ .Values.otelCollector.debug.sampling.thereafter }}
+        sampling_initial: {{ $debug.sampling.initial }}
+        sampling_thereafter: {{ $debug.sampling.thereafter }}
+      {{- end }}
+      {{- if $debug.detailed }}
       debug/detailed:
         verbosity: detailed
         sampling_initial: 5
+      {{- end }}
       kafka/snow-white:
         brokers: {{ default (printf "%s.%s.svc.cluster.local.:9092" (include "snow-white.name" (dict "name" "kafka-connect" "context" .)) (include "common.names.namespace" .)) .Values.snowWhite.kafka.brokers | quote }}
         partition_traces_by_id: true
@@ -178,7 +191,7 @@ data:
         - health_check
         - zpages
       pipelines:
-        {{- if .Values.otelCollector.connectToExternalOtelCollector.exportLogs }}
+        {{- if $exportLogs }}
         logs/infra:
           receivers:
             - otlp
@@ -188,12 +201,14 @@ data:
             - k8s_attributes
             - batch
           exporters:
-            - debug/basic
+            {{- range $debugExporters }}
+            - {{ . }}
+            {{- end }}
             {{- if ne .Values.otelCollector.connectToExternalOtelCollector.endpoint "" }}
             - otlp_grpc/infra
             {{- end }}
         {{- end }}
-        {{- if .Values.otelCollector.connectToExternalOtelCollector.exportMetrics }}
+        {{- if $exportMetrics }}
         metrics/infra:
           receivers:
             - otlp
@@ -204,7 +219,9 @@ data:
             - k8s_attributes
             - batch
           exporters:
-            - debug/basic
+            {{- range $debugExporters }}
+            - {{ . }}
+            {{- end }}
             {{- if ne .Values.otelCollector.connectToExternalOtelCollector.endpoint "" }}
             - otlp_grpc/infra
             {{- end }}
@@ -233,7 +250,9 @@ data:
             - resource/cleanup
             - batch
           exporters:
-            - debug/basic
+            {{- range $debugExporters }}
+            - {{ . }}
+            {{- end }}
             - kafka/snow-white
         traces/snow-white:
           receivers:
@@ -243,10 +262,12 @@ data:
             - groupbytrace
             - batch
           exporters:
-            - debug/basic
+            {{- range $debugExporters }}
+            - {{ . }}
+            {{- end }}
             - influxdb
         {{- end }}
-        {{- if .Values.otelCollector.connectToExternalOtelCollector.exportTraces }}
+        {{- if $exportTraces }}
         traces/infra:
           receivers:
             - otlp
@@ -257,7 +278,9 @@ data:
             - groupbytrace
             - batch
           exporters:
-            - debug/basic
+            {{- range $debugExporters }}
+            - {{ . }}
+            {{- end }}
             {{- if ne .Values.otelCollector.connectToExternalOtelCollector.endpoint "" }}
             - otlp_grpc/infra
             {{- end }}
