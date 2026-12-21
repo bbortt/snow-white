@@ -570,7 +570,7 @@ jobs:
           mkdir -p microservices/report-coordinator-api/target/otel-collector
           cp /tmp/traces/traces-report-coordinator-api/traces.json microservices/report-coordinator-api/target/otel-collector/traces-report-coordinator-api.json
       - name: Remove deploy.resources from every Service
-        uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e
+        uses: mikefarah/yq@c445872bc57a912fb752f753abb620fd249f8f09
         with:
           cmd: yq 'del(.services[].deploy.resources)' docker-compose.yaml > docker-compose.compatibility.yaml
       - name: Start Snow-White
