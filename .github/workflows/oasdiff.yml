@@ -57,7 +57,7 @@ jobs:
           github-token: '${{ github.token }}'
           revision: 'HEAD:${{ matrix.spec }}'
       - name: oasdiff - require non-breaking
-        uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a
+        uses: oasdiff/oasdiff-action/breaking@e121779cea29e45c91eb4c399bc45a53efddf584
         with:
           base: 'origin/${{ github.base_ref }}:${{ matrix.spec }}'
           fail-on: 'MISSING-VERSION-BUMP'
