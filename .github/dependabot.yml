@@ -11,6 +11,11 @@ updates:
     labels:
       - 'severity:medium'
       - 'status:ready-for-review'
+    groups:
+      # validate, changelog and breaking are sub-actions of one repository released together
+      oasdiff:
+        patterns:
+          - 'oasdiff/oasdiff-action/*'
   # One entry for the whole pnpm workspace. 'pnpm-workspace.yaml' claims 'helm' and
   # 'microservices/*', and every member resolves against the single root 'pnpm-lock.yaml', so
   # naming a member directory here makes Dependabot run pnpm inside that member - which pnpm
