@@ -215,19 +215,24 @@ updates:
       - 'severity:low'
       - 'status:ready-for-review'
     groups:
-      cp-kafka:
+      # One group for every image in the directories above - the root
+      # '/docker-compose.yaml' is deliberately not among them, so the
+      # production stack still pins by hand. One group, split back apart by
+      # name. 'group-by:
+      # dependency-name' is what makes a group spanning these seven directories
+      # arrive as one pull request *per image* rather than one pull request for
+      # all of them - the behaviour the four named groups this replaces already
+      # had. Naming each image instead made 'groups' an allowlist, and an image
+      # outside it falls back to one pull request per directory: 'wiremock' sits
+      # in five of these compose files, so 3.13.2 -> 3.13.3 arrived as five
+      # (#2628-#2632), and 'influxdb' split the same way across two (#2594,
+      # #2595). 'jaegertracing/jaeger', 'provectuslabs/kafka-ui', 'sonarqube'
+      # and 'bitnami/schema-registry' were queued up to do it next.
+      #
+      # No workflow matches on these group names. 'build.yml' reads group names
+      # out of pull request titles only for the npm 'apptest-dependencies'
+      # groups, which carry a gate this file explains above.
+      docker-images:
         patterns:
-          - 'confluentinc/cp-kafka'
-        group-by: 'dependency-name'
-      postgres:
-        patterns:
-          - 'postgres'
-        group-by: 'dependency-name'
-      otel-lgtm:
-        patterns:
-          - 'grafana/otel-lgtm'
-        group-by: 'dependency-name'
-      opentelemetry-collector-contrib:
-        patterns:
-          - 'otel/opentelemetry-collector-contrib'
+          - '*'
         group-by: 'dependency-name'
