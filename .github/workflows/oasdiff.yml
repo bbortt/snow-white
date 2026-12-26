@@ -45,19 +45,19 @@ jobs:
           BASE_HREF: ${{ github.base_ref }}
         run: git fetch --depth=1 origin "$BASE_HREF"
       - name: oasdiff - validate
-        uses: oasdiff/oasdiff-action/validate@df67b70d103a126bd04891f9cbe153c9b960fdc6
+        uses: oasdiff/oasdiff-action/validate@3fe3c9d05cf99c7b9e85983096bba7cfada9d1d9
         with:
           allow-external-refs: true
           fail-on: 'ERR'
           spec: '${{ matrix.spec }}'
       - name: oasdiff - changelog
-        uses: oasdiff/oasdiff-action/changelog@df67b70d103a126bd04891f9cbe153c9b960fdc6
+        uses: oasdiff/oasdiff-action/changelog@3fe3c9d05cf99c7b9e85983096bba7cfada9d1d9
         with:
           base: 'origin/${{ github.base_ref }}:${{ matrix.spec }}'
           github-token: '${{ github.token }}'
           revision: 'HEAD:${{ matrix.spec }}'
       - name: oasdiff - require non-breaking
-        uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6
+        uses: oasdiff/oasdiff-action/breaking@3fe3c9d05cf99c7b9e85983096bba7cfada9d1d9
         with:
           base: 'origin/${{ github.base_ref }}:${{ matrix.spec }}'
           fail-on: 'MISSING-VERSION-BUMP'
