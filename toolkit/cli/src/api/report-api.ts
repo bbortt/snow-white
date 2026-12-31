@@ -10,5 +10,4 @@ import { Configuration, ReportApi } from '../clients/report-api';
 import { createFetchWithRetry } from './fetch-with-retry';
 
 export const getReportApi = (baseUrl: string): ReportApi =>
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   new ReportApi(new Configuration({ basePath: baseUrl, fetchApi: createFetchWithRetry() as FetchAPI }));

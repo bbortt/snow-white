@@ -10,5 +10,4 @@ import { ApiIndexApi, Configuration } from '../clients/api-index-api';
 import { createFetchWithRetry } from './fetch-with-retry';
 
 export const getApiIndexApi = (baseUrl: string): ApiIndexApi =>
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   new ApiIndexApi(new Configuration({ basePath: baseUrl, fetchApi: createFetchWithRetry() as FetchAPI }));
