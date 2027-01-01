@@ -110,11 +110,11 @@ describe(createFetchWithRetry, () => {
       expect(mockUndiciFetch).toHaveBeenCalledWith('https://example.com', expect.objectContaining({ dispatcher: expect.anything() }));
     });
 
-    it('propagates rejections from undiciFetch', () => {
+    it('propagates rejections from undiciFetch', async () => {
       const fetchFn = createFetchWithRetry();
       mockUndiciFetch.mockRejectedValueOnce(new Error('network error'));
 
-      expect(fetchFn('https://example.com')).rejects.toThrow('network error');
+      await expect(fetchFn('https://example.com')).rejects.toThrow('network error');
     });
 
     it('accepts a Request object as input', async () => {
