@@ -492,6 +492,10 @@
                   <alias>api-gateway</alias>
                   <run>
                     <env>
+                      <OTEL_EXPORTER_OTLP_ENDPOINT>http://otel-collector:4318</OTEL_EXPORTER_OTLP_ENDPOINT>
+                      <OTEL_EXPORTER_OTLP_PROTOCOL>http/protobuf</OTEL_EXPORTER_OTLP_PROTOCOL>
+                      <OTEL_LOGS_EXPORTER>none</OTEL_LOGS_EXPORTER>
+                      <OTEL_TRACES_EXPORTER>none</OTEL_TRACES_EXPORTER>
                       <SNOW_WHITE_API_GATEWAY_API-INDEX-API-URL>http://wiremock:8080</SNOW_WHITE_API_GATEWAY_API-INDEX-API-URL>
                       <SNOW_WHITE_API_GATEWAY_MCP-API-URL>http://wiremock:8080</SNOW_WHITE_API_GATEWAY_MCP-API-URL>
                       <SNOW_WHITE_API_GATEWAY_QUALITY-GATE-API-URL>http://wiremock:8080</SNOW_WHITE_API_GATEWAY_QUALITY-GATE-API-URL>
@@ -499,9 +503,6 @@
                         http://wiremock:8080
                       </SNOW_WHITE_API_GATEWAY_REPORT-COORDINATOR-API-URL>
                       <SNOW_WHITE_API_GATEWAY_PUBLIC-URL>http://localhost:8080</SNOW_WHITE_API_GATEWAY_PUBLIC-URL>
-                      <OTEL_LOGS_EXPORTER>none</OTEL_LOGS_EXPORTER>
-                      <OTEL_METRICS_EXPORTER>none</OTEL_METRICS_EXPORTER>
-                      <OTEL_TRACES_EXPORTER>none</OTEL_TRACES_EXPORTER>
                     </env>
                     <log>
                       <prefix>api-gateway</prefix>

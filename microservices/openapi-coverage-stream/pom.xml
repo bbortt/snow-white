@@ -364,9 +364,6 @@
                       <INFLUXDB_BUCKET>raw-data</INFLUXDB_BUCKET>
                       <!-- Fixed token, see src/apptest/resources/docker-compose-apptest.yaml -->
                       <INFLUXDB_TOKEN>apptest-token</INFLUXDB_TOKEN>
-                      <MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED>
-                        false
-                      </MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED>
                       <OTEL_EXPORTER_OTLP_ENDPOINT>
                         http://otel-collector:4318
                       </OTEL_EXPORTER_OTLP_ENDPOINT>
@@ -425,19 +422,14 @@
                   <alias>openapi-coverage-stream-grafana</alias>
                   <run>
                     <env>
-                      <MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED>
-                        false
-                      </MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED>
                       <OTEL_EXPORTER_OTLP_ENDPOINT>
                         http://otel-collector:4318
                       </OTEL_EXPORTER_OTLP_ENDPOINT>
-                      <!-- See the influxdb instance above for why the protocol and the two
-                           disabled exporters are set explicitly. -->
+                      <!-- See the influxdb instance above for why the protocol and the two disabled exporters are set explicitly. -->
                       <OTEL_EXPORTER_OTLP_PROTOCOL>
                         http/protobuf
                       </OTEL_EXPORTER_OTLP_PROTOCOL>
                       <OTEL_LOGS_EXPORTER>none</OTEL_LOGS_EXPORTER>
-                      <OTEL_METRICS_EXPORTER>none</OTEL_METRICS_EXPORTER>
                       <!--
                         Routed through Grafana's own datasource proxy rather than Tempo's raw port (3200):
                         the bundled Tempo has no auth of its own,

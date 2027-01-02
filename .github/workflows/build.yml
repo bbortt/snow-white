@@ -319,6 +319,16 @@ jobs:
           name: playwright-report-container
           path: microservices/api-gateway/target/playwright-report
           retention-days: 7
+      - name: Upload OTel Telemetry Data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          if-no-files-found: error
+          name: otel-${{ matrix.service }}
+          # The directory, not just traces.json: also metrics.json,
+          # which is the only evidence behind that service's meter-export assertions and would otherwise die with the runner.
+          # Uploading the directory keeps traces.json at the artifact root,
+          # so the download-and-copy below is unaffected.
+          path: microservices/${{ matrix.service }}/target/otel-collector/
       - name: Export Docker Image
         run: |
           mkdir -p image-artifacts
@@ -448,15 +458,14 @@ jobs:
             -Dimage.tag=${{ github.sha }} \
             -pl :${{ matrix.service }}
       - name: Upload OTel Telemetry Data
-        if: matrix.service == 'api-index-api' || matrix.service == 'quality-gate-api' || matrix.service == 'report-coordinator-api'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           if-no-files-found: error
-          name: traces-${{ matrix.service }}
-          # The directory, not just traces.json: report-coordinator-api's collector also writes
-          # metrics.json, which is the only evidence behind that service's meter-export assertions
-          # and would otherwise die with the runner. Uploading the directory keeps traces.json at
-          # the artifact root, so the download-and-copy below is unaffected.
+          name: otel-${{ matrix.service }}
+          # The directory, not just traces.json: also metrics.json,
+          # which is the only evidence behind that service's meter-export assertions and would otherwise die with the runner.
+          # Uploading the directory keeps traces.json at the artifact root,
+          # so the download-and-copy below is unaffected.
           path: microservices/${{ matrix.service }}/target/otel-collector/
       - name: Export Docker Image
         run: |
